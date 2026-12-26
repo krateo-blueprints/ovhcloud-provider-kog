@@ -1,0 +1,56 @@
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  OASGEN_IMAGE: ghcr.io/krateo-platformops/oasgen-provider:1.22.0
+
+jobs:
+  pinned-uses:
+    uses: krateo-blueprints/charts/.github/workflows/pinned-uses.yaml@b93c2a34f240cbc85e9e3f22e7c8df7d89eba74c # 1.15.2
+
+  charts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - uses: azure/setup-helm@v5
+      - name: The interface descriptions are what the generator writes
+        run: python3 hack/build-specs.py --check
+      - name: A second installation is refused
+        run: hack/test-once.sh
+      - name: Render both charts
+        run: |
+          set -euo pipefail
+          cp -R chart config-chart /tmp/
+          sed -i 's/CHART_VERSION/0.0.0-ci/g' /tmp/chart/Chart.yaml /tmp/config-chart/Chart.yaml
+          helm lint /tmp/chart
+          helm lint /tmp/config-chart --set projectId=ci
+          helm template o /tmp/chart -n krateo-system > /tmp/r.yaml
+          helm template c /tmp/config-chart -n krateo-system --set projectId=ci > /tmp/c.yaml
+          if out=$(helm template c /tmp/config-chart -n krateo-system 2>&1); then echo "::error::settings without a project were accepted"; exit 1; fi
+          grep -q 'Enter projectId' <<<"$out"
+          for c in chart config-chart; do
+            helm template x "/tmp/$c" --set projectId=ci --set global.compositionName=ci > /dev/null 2>&1 || helm template x "/tmp/$c" --set global.compositionName=ci > /dev/null
+            if out=$(helm template x "/tmp/$c" --set notAValue=ci 2>&1); then echo "::error::$c accepted an unknown value"; exit 1; fi
+            grep -q notAValue <<<"$out"
+          done
+      - name: The transforms do what OVHcloud needs
+        run: python3 hack/test-transforms.py /tmp/r.yaml
+      - name: oasgen-provider accepts the definitions
+        run: |
+          docker run -d --name oasgen-render -p 8081:8081 --entrypoint /bin/oasgen-render "$OASGEN_IMAGE"
+          for _ in $(seq 1 30); do curl -sf localhost:8081/healthz && break; sleep 1; done
+          python3 hack/render-check.py /tmp/r.yaml chart http://localhost:8081/render /tmp/c.yaml

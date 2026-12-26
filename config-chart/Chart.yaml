@@ -1,0 +1,12 @@
+apiVersion: v2
+name: ovhcloud-provider-kog-config
+description: >-
+  Settings for ovhcloud-provider-kog: the Public Cloud project and the login the operator uses.
+type: application
+# The release replaces CHART_VERSION with the tag.
+version: CHART_VERSION
+appVersion: "CHART_VERSION"
+keywords: [krateo, kog, oasgen-provider, ovhcloud]
+home: https://github.com/krateo-blueprints/ovhcloud-provider-kog
+sources:
+  - https://github.com/krateo-blueprints/ovhcloud-provider-kog

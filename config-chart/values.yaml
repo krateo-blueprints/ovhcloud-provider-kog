@@ -1,0 +1,15 @@
+# Must be the same as in ovhcloud-provider-kog.
+resourceGroup: ovhcloud.krateo.io
+# Which kinds get settings. Empty means all.
+kinds: []
+# Objects name it in spec.configurationRef.name.
+configurationName: ovhcloud
+# Id of the Public Cloud project in which everything is created. Required.
+projectId: ""
+# Secret with the access token, key token.
+tokenSecretName: ovhcloud-token
+# Fetch a new token before the old one ends. Needs the external-secrets operator.
+renewToken: true
+# Secret you create, with the keys client-id and client-secret of an OVHcloud service account.
+serviceAccountSecretName: ovhcloud-service-account
+refreshInterval: 30m

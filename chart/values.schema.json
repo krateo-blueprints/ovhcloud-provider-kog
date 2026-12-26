@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Set by Krateo at installation. Not set by hand."
+    },
+    "resourceGroup": {
+      "type": "string",
+      "title": "API group",
+      "description": "API group of the kinds. Must be the same in both charts.",
+      "default": "ovhcloud.krateo.io"
+    },
+    "kinds": {
+      "type": "array",
+      "title": "Kinds",
+      "description": "Which kinds to install. Empty means all.",
+      "default": [],
+      "items": {
+        "type": "string",
+        "enum": [
+          "KubernetesCluster",
+          "KubernetesNodePool"
+        ]
+      }
+    },
+    "checkExistingInstallation": {
+      "type": "boolean",
+      "title": "Refuse a second installation",
+      "description": "Refuses to install a kind that another installation in this cluster already provides.",
+      "default": true
+    }
+  }
+}

@@ -1,6 +1,19 @@
-# OVHcloud services from Kubernetes
+# ovhcloud-provider-kog
 
-A draft of a Kubernetes operator for OVHcloud's own services, starting with managed Kubernetes clusters and their node pools.
-Nothing is released yet, and nothing has been proven on OVHcloud.
+OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
+
+**Alpha: generated and checked, not yet proven on OVHcloud. Nothing is released yet.**
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
+
+| Folder | What it is |
+|---|---|
+| [`chart`](chart/README.md) | the operator: `KubernetesCluster` and `KubernetesNodePool` |
+| [`config-chart`](config-chart/README.md) | its settings: project and login |
+| `hack` | builds the interface descriptions from OVHcloud's own document, and the checks |
+
+To refresh OVHcloud's document:
+```sh
+curl -o /tmp/ovh.json 'https://eu.api.ovh.com/v2/publicCloud.json?format=openapi3'
+python3 hack/build-specs.py --extract /tmp/ovh.json
+```

@@ -1,0 +1,107 @@
+{{- if include "ovhcloud-provider-kog.kindEnabled" (list . "KubernetesCluster") -}}
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-kubernetescluster
+  namespace: {{ .Release.Namespace }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-kubernetescluster/kubernetescluster.yaml
+  resourceGroup: {{ .Values.resourceGroup }}
+  resource:
+    kind: KubernetesCluster
+    # OVHcloud allows two clusters with the same name. Name and region together find the cluster of a resource that has no id yet.
+    identifiers:
+      - name
+      - region
+    additionalStatusFields:
+      - id
+      - checksum
+      - resourceStatus
+      - deployedVersion
+      - url
+    # What an update can't change isn't compared. OVHcloud refuses such a change, so it would fail forever.
+    compareScope: updatable
+    # The project belongs to the platform's settings: a person who creates a cluster can't choose another one.
+    configurationFields:
+      - fromOpenAPI: {name: projectId, in: path}
+        fromRestDefinition: {actions: ["*"]}
+    verbsDescription:
+      - action: findby
+        method: GET
+        path: /publicCloud/project/{projectId}/managedKubernetes
+        identifiersMatchPolicy: AND
+        # OVHcloud wants the cursor of the next page in a request header, which oasgen-provider can't send yet. So ask for one
+        # large page, and stop with an error when OVHcloud announces another one (any value of that header): something not
+        # found in half a list must never be created again.
+        headers:
+          - {name: X-Pagination-Size, value: "100"}
+        pagination:
+          type: pageNumber
+          pageNumber:
+            request: {pageIn: query, pagePath: page, startPage: 1}
+            response:
+              header: {name: X-Pagination-Cursor-Next, matches: "", absentMeans: lastPage}
+            maxPages: 1
+        # Runs on each object of the list, not on the list.
+        # What OVHcloud leaves out is filled in with its default. oasgen-provider skips a setting that is missing from an answer, so
+        # a change that OVHcloud refused for a while would be lost and still read as done.
+        responseTransform: &one
+          inline: |
+            def minor: strings | split(".")[0:2] | join(".");
+            def known: walk(if type == "object" then with_entries(select(.value != null)) else . end);
+            def flat: . as $r
+              | {autoUpgrade: {patch: {enabled: true}}, apiServer: {access: {authorizedIps: {}}, admissionPlugins: {}}}
+                * (.targetSpec // {} | known)
+              + {version: ([($r.targetSpec.version, $r.currentState.version) | minor] | first)}
+              + {id: $r.id, checksum: $r.checksum, resourceStatus: $r.resourceStatus,
+                 deployedVersion: $r.currentState.deployedVersion, url: $r.currentState.apiServer.access.publicEndpoint.url}
+              | with_entries(select(.value != null));
+            flat
+      # Ready only when OVHcloud says READY: nobody can use it before. The handle is recorded and polled later, so a restart
+      # doesn't create it twice.
+      - action: create
+        method: POST
+        path: /publicCloud/project/{projectId}/managedKubernetes
+        requestTransform:
+          inline: '{targetSpec: .}'
+        async:
+          operationRef: {in: body, path: id}
+          poll:
+            method: GET
+            path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
+            handleParam: managedKubernetesId
+            statusPath: resourceStatus
+            successValues: [READY]
+            failureValues: [ERROR]
+            intervalSeconds: 20
+            maxAttempts: 90
+          mode: requeue
+        responseTransform: *one
+      - action: get
+        method: GET
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
+        fieldMapping: &id
+          - inPath: managedKubernetesId
+            inCustomResource: status.id
+        responseTransform: *one
+      # No checksum: OVHcloud then takes the change as it is. With the one of the last read, a second change within a few minutes was
+      # refused, and what the form says wins at the next pass anyway.
+      # OVHcloud refuses the parts of the network that can't change, so only the others are sent.
+      - action: update
+        method: PUT
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
+        fieldMapping:
+          - inPath: managedKubernetesId
+            inCustomResource: status.id
+        requestTransform:
+          inline: |
+            def pick(ks): . as $o | reduce ks[] as $k ({}; if $o | has($k) then .[$k] = $o[$k] else . end);
+            (.network.vrack // {} | pick(["defaultEgress", "loadBalancerSubnetId"])) as $v
+            | {targetSpec: (pick(["name", "version", "apiServer", "autoUpgrade"])
+                + (if $v == {} then {} else {network: {vrack: $v}} end))}
+        responseTransform: *one
+      - action: delete
+        method: DELETE
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
+        fieldMapping: *id
+{{- end }}
