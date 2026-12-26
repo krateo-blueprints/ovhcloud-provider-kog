@@ -11,8 +11,10 @@ namespace, once its kinds exist.
 3. A Secret in this namespace with that service account:
    ```sh
    kubectl -n krateo-system create secret generic ovhcloud-service-account --from-file=client-id --from-file=client-secret
+   kubectl -n krateo-system label secret ovhcloud-service-account external-secrets.io/type=webhook
    ```
-   It reads two files, so the values don't end up in your shell's history.
+   The first command reads two files, so the values don't end up in your shell's history. External Secrets only reads this Secret with
+   that label: without it no token arrives.
 
 ## Settings
 | Setting | Default | What it does |
