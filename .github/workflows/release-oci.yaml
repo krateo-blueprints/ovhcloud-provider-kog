@@ -1,0 +1,56 @@
+# Publishes both charts at the version of the tag: to GHCR and to the index the Marketplace installs from. A manual run is a rehearsal
+# unless dry_run is unchecked.
+name: release-oci
+
+on:
+  push:
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+    inputs:
+      chart_version:
+        description: "Version to build, X.Y.Z"
+        required: true
+      dry_run:
+        description: "Build and check everything, publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - id: version
+        env:
+          V: ${{ inputs.chart_version || github.ref_name }}
+        run: |
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::'$V' is not a plain X.Y.Z version"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - name: This commit has passed lint
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/lint.yaml/runs?head_sha=$GITHUB_SHA&per_page=100" --jq '[.workflow_runs[]|select(.conclusion=="success")]|length')
+          [ "$n" -gt 0 ] || { echo "::error::no successful lint run on $GITHUB_SHA"; exit 1; }
+
+  release-oci:
+    needs: preflight
+    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@4b8b94435baffc071bab4578099b6e14605bd46f # 3.20.0
+    permissions:
+      contents: read
+      packages: write
+    with:
+      chart_version: ${{ needs.preflight.outputs.version }}
+      app_version: ${{ needs.preflight.outputs.version }}
+      oci_repo: oci://ghcr.io/krateo-blueprints/charts
+      index_channel: operators
+      dry_run: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && 'true' || 'false' }}
+    secrets:
+      charts_publish_token: ${{ secrets.PACKAGES_TOKEN }}

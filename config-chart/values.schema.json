@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "global": {
+      "type": "object",
+      "description": "Set by Krateo at installation. Not set by hand."
+    },
+    "resourceGroup": {
+      "type": "string",
+      "title": "API group",
+      "description": "API group of the kinds. Must be the same in both charts.",
+      "default": "ovhcloud.krateo.io"
+    },
+    "kinds": {
+      "type": "array",
+      "title": "Kinds",
+      "description": "Which kinds to install. Empty means all.",
+      "default": [],
+      "items": {
+        "type": "string",
+        "enum": [
+          "KubernetesCluster",
+          "KubernetesNodePool"
+        ]
+      }
+    },
+    "configurationName": {
+      "type": "string",
+      "title": "Name of the settings",
+      "description": "Objects name it in spec.configurationRef.name.",
+      "default": "ovhcloud"
+    },
+    "projectId": {
+      "type": "string",
+      "title": "Public Cloud project",
+      "description": "Id of the project in which everything is created, 32 letters and digits. OVHcloud shows it in the project's address.",
+      "default": ""
+    },
+    "tokenSecretName": {
+      "type": "string",
+      "title": "Secret with the access token",
+      "description": "Secret in this namespace, key token. With renewToken on, External Secrets creates it.",
+      "default": "ovhcloud-token"
+    },
+    "renewToken": {
+      "type": "boolean",
+      "title": "Renew the token",
+      "description": "OVHcloud's access tokens end after an hour. When on, External Secrets fetches a new one with the service account below. Needs the external-secrets operator.",
+      "default": true
+    },
+    "serviceAccountSecretName": {
+      "type": "string",
+      "title": "Secret with the service account",
+      "description": "Secret in this namespace with the keys client-id and client-secret of an OVHcloud service account. You create it. Used only when renewToken is on.",
+      "default": "ovhcloud-service-account"
+    },
+    "refreshInterval": {
+      "type": "string",
+      "title": "Renew every",
+      "description": "How often a new token is fetched, for example 30m. Must be shorter than the token's life.",
+      "default": "30m"
+    }
+  }
+}

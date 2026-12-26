@@ -1,0 +1,41 @@
+{{- if .Values.renewToken }}
+# External Secrets exchanges the service account for an access token and keeps only the token in the Secret.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Webhook
+metadata:
+  name: {{ .Values.tokenSecretName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  url: https://www.ovh.com/auth/oauth2/token
+  method: POST
+  headers:
+    Content-Type: application/x-www-form-urlencoded
+  body: 'grant_type=client_credentials&scope=all&client_id={{ `{{ index .account "client-id" | trim | urlquery }}` }}&client_secret={{ `{{ index .account "client-secret" | trim | urlquery }}` }}'
+  secrets:
+    - name: account
+      secretRef:
+        name: {{ .Values.serviceAccountSecretName }}
+  result:
+    # The whole answer: a path to the token alone would be read as JSON and fail.
+    jsonPath: "$"
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ .Values.tokenSecretName }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  refreshInterval: {{ .Values.refreshInterval | quote }}
+  target:
+    name: {{ .Values.tokenSecretName }}
+    creationPolicy: Owner
+    template:
+      data:
+        token: "{{ `{{ .access_token }}` }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Webhook
+          name: {{ .Values.tokenSecretName }}
+{{- end }}

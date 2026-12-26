@@ -1,0 +1,6 @@
+# API group of the kinds. Must be the same in both charts.
+resourceGroup: ovhcloud.krateo.io
+# Which kinds to install. Empty means all.
+kinds: []
+# Refuses to install a kind that another installation in this cluster already provides.
+checkExistingInstallation: true

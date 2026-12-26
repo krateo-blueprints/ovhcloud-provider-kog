@@ -1,0 +1,112 @@
+{{- if include "ovhcloud-provider-kog.kindEnabled" (list . "KubernetesNodePool") -}}
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-kubernetesnodepool
+  namespace: {{ .Release.Namespace }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-kubernetesnodepool/kubernetesnodepool.yaml
+  resourceGroup: {{ .Values.resourceGroup }}
+  resource:
+    kind: KubernetesNodePool
+    # The name can't be changed later. The cluster is part of the path.
+    identifiers:
+      - name
+    additionalStatusFields:
+      - id
+      - checksum
+      - resourceStatus
+      - currentNodes
+      - readyNodes
+    # What an update can't change isn't compared. OVHcloud refuses such a change, so it would fail forever.
+    compareScope: updatable
+    # The project belongs to the platform's settings: a person who creates a cluster can't choose another one.
+    configurationFields:
+      - fromOpenAPI: {name: projectId, in: path}
+        fromRestDefinition: {actions: ["*"]}
+    verbsDescription:
+      - action: findby
+        method: GET
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool
+        identifiersMatchPolicy: AND
+        # OVHcloud wants the cursor of the next page in a request header, which oasgen-provider can't send yet. So ask for one
+        # large page, and stop with an error when OVHcloud announces another one: something not found in half a list must never
+        # be created again. "cursor" is never sent, because the walk ends after the first page. OVHcloud refuses unknown
+        # parameters, so nothing else may be added to the address.
+        headers:
+          - {name: X-Pagination-Size, value: "100"}
+        pagination:
+          type: continuationToken
+          continuationToken:
+            request: {tokenIn: query, tokenPath: cursor}
+            response: {tokenIn: header, tokenPath: X-Pagination-Cursor-Next}
+            maxPages: 1
+        # Runs on each object of the list, not on the list.
+        # One that is being deleted stays in the list for a moment. It gets another name here, so that a new object with the same
+        # name doesn't take it over.
+        # What OVHcloud leaves out is filled in with its default. oasgen-provider skips a setting that is missing from an answer, so
+        # a change that OVHcloud refused for a while would be lost and still read as done.
+        responseTransform: &one
+          inline: |
+            def known: walk(if type == "object" then with_entries(select(.value != null)) else . end);
+            def flat: . as $r
+              | {autoscaler: {enabled: false}, template: {metadata: {labels: {}, annotations: {}, finalizers: []}, spec: {taints: [], unschedulable: false}}}
+                * (.targetSpec // {} | known)
+              + {id: $r.id, checksum: $r.checksum, resourceStatus: $r.resourceStatus,
+                 currentNodes: $r.currentState.status.currentNodes, readyNodes: $r.currentState.status.readyNodes}
+              | if .autoscaler.enabled == true then del(.desiredNodes) else . end
+              | with_entries(select(.value != null))
+              | if .resourceStatus == "DELETING" then .name = "(being deleted)" else . end;
+            flat
+      # Ready only when OVHcloud says READY: nobody can use it before. The handle is recorded and polled later, so a restart
+      # doesn't create it twice.
+      - action: create
+        method: POST
+        # OVHcloud answers 201 to a create and 202 to a delete (seen on 26 December 2026); its document names only 200.
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool
+        requestTransform:
+          inline: '{targetSpec: .}'
+        async:
+          operationRef: {in: body, path: id}
+          poll:
+            method: GET
+            path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}
+            handleParam: nodePoolId
+            statusPath: resourceStatus
+            successValues: [READY]
+            failureValues: [ERROR]
+            intervalSeconds: 20
+            maxAttempts: 90
+          mode: requeue
+        responseTransform: *one
+      - action: get
+        method: GET
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}
+        fieldMapping: &id
+          - inPath: nodePoolId
+            inCustomResource: status.id
+        responseTransform: *one
+      # No checksum: OVHcloud then takes the change as it is. With the one of the last read, a second change within a few minutes was
+      # refused, and what the form says wins at the next pass anyway.
+      # With the autoscaler on, OVHcloud changes the number of nodes itself: it's neither compared nor sent.
+      - action: update
+        method: PUT
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}
+        fieldMapping:
+          - inPath: nodePoolId
+            inCustomResource: status.id
+        # has() and not "!= null": in 1.22.0 oasgen-provider's jq takes every whole number for null, and desiredNodes got lost.
+        requestTransform:
+          inline: |
+            . as $b
+            | (if $b.autoscaler.enabled == true then ["autoscaler", "template"] else ["desiredNodes", "autoscaler", "template"] end) as $send
+            | {targetSpec: (reduce $send[] as $k ({}; if $b | has($k) then .[$k] = $b[$k] else . end))}
+        responseTransform: *one
+      - action: delete
+        method: DELETE
+        successCodes: [200, 202, 204]
+        path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}
+        fieldMapping: *id
+{{- end }}

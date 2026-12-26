@@ -1,0 +1,3007 @@
+{
+ "paths": {
+  "/publicCloud/project/{projectId}/managedKubernetes": {
+   "get": {
+    "operationId": "getAllKubernetesClusters",
+    "parameters": [
+     {
+      "description": "Pagination cursor",
+      "in": "header",
+      "name": "X-Pagination-Cursor",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Pagination size",
+      "in": "header",
+      "name": "X-Pagination-Size",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cluster"
+         },
+         "type": "array"
+        }
+       }
+      },
+      "description": "successful operation",
+      "headers": {
+       "X-Pagination-Elements": {
+        "description": "Total number of elements available for pagination",
+        "schema": {
+         "type": "long"
+        }
+       }
+      }
+     }
+    },
+    "summary": "List managed Kubernetes clusters",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedKubernetes\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedKubernetes\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Clusters@@@10"
+     ]
+    ],
+    "x-expanded-response": "PublicCloudManagedKubernetesCluster",
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "post": {
+    "operationId": "createKubernetesCluster",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "Create a FREE cluster on a private network": {
+         "summary": "Request body for a cluster on the FREE plan, with its nodes on a vRack private network. The private network and the subnet must exist in the target region.",
+         "value": {
+          "targetSpec": {
+           "cni": {
+            "type": "CANAL"
+           },
+           "name": "my-free-private-cluster",
+           "network": {
+            "type": "VRACK",
+            "vrack": {
+             "privateNetworkId": "00000000-0000-0000-0000-000000000000",
+             "subnetId": "00000000-0000-0000-0000-000000000000"
+            }
+           },
+           "plan": "FREE",
+           "region": "GRA11"
+          }
+         }
+        },
+        "Create a FREE cluster on the public network": {
+         "summary": "Request body for a cluster on the FREE plan, with its nodes on the public network. The FREE plan requires the CANAL CNI.",
+         "value": {
+          "targetSpec": {
+           "cni": {
+            "type": "CANAL"
+           },
+           "name": "my-free-cluster",
+           "network": {
+            "type": "PUBLIC"
+           },
+           "plan": "FREE",
+           "region": "GRA11"
+          }
+         }
+        },
+        "Create a STANDARD cluster on a private network": {
+         "summary": "Request body for a cluster on the STANDARD plan, with its nodes on a vRack private network. The STANDARD plan requires the CILIUM CNI.",
+         "value": {
+          "targetSpec": {
+           "cni": {
+            "type": "CILIUM"
+           },
+           "name": "my-standard-private-cluster",
+           "network": {
+            "type": "VRACK",
+            "vrack": {
+             "privateNetworkId": "00000000-0000-0000-0000-000000000000",
+             "subnetId": "00000000-0000-0000-0000-000000000000"
+            }
+           },
+           "plan": "STANDARD",
+           "region": "EU-WEST-PAR"
+          }
+         }
+        }
+       },
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterCreation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cluster"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Create a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.managedKubernetes.ClusterCreation\nresult = client.post(\"/v2/publicCloud/project/{projectId}/managedKubernetes\",\n\ttargetSpec = None, # Desired cluster specification (type: publicCloud.managedKubernetes.ClusterTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.managedKubernetes.ClusterCreation\n$result = $ovh->post(\"/v2/publicCloud/project/{projectId}/managedKubernetes\", array(\n\ttargetSpec => null, // Desired cluster specification (type: publicCloud.managedKubernetes.ClusterTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Clusters@@@30"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/create",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}": {
+   "delete": {
+    "operationId": "deleteKubernetesCluster",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cluster"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Delete a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.delete(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->delete(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Clusters@@@40"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/delete",
+      "required": true
+     }
+    ]
+   },
+   "get": {
+    "operationId": "getKubernetesCluster",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cluster"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Get a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Clusters@@@20"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "put": {
+    "operationId": "editKubernetesCluster",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cluster"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Update a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.managedKubernetes.ClusterUpdate\nresult = client.put(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\",\n\tchecksum = None, # Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins). (type: string, nullable)\n\ttargetSpec = None, # Updated cluster specification with mutable fields only (type: publicCloud.managedKubernetes.ClusterUpdateTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.managedKubernetes.ClusterUpdate\n$result = $ovh->put(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}\", array(\n\tchecksum => null, // Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins). (type: string, nullable)\n\ttargetSpec => null, // Updated cluster specification with mutable fields only (type: publicCloud.managedKubernetes.ClusterUpdateTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Clusters@@@50"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/edit",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool": {
+   "get": {
+    "operationId": "getAllKubernetesNodepools",
+    "parameters": [
+     {
+      "description": "Pagination cursor",
+      "in": "header",
+      "name": "X-Pagination-Cursor",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Pagination size",
+      "in": "header",
+      "name": "X-Pagination-Size",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/publicCloud.managedKubernetes.Nodepool"
+         },
+         "type": "array"
+        }
+       }
+      },
+      "description": "successful operation",
+      "headers": {
+       "X-Pagination-Elements": {
+        "description": "Total number of elements available for pagination",
+        "schema": {
+         "type": "long"
+        }
+       }
+      }
+     }
+    },
+    "summary": "List nodepools of a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Node Pools@@@10"
+     ]
+    ],
+    "x-expanded-response": "PublicCloudManagedKubernetesNodepool",
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/nodepool/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "post": {
+    "operationId": "createKubernetesNodepool",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "Create a dedicated nodepool with labels and taints": {
+         "summary": "Request body for a nodepool reserved to specific workloads: its nodes carry a label to select them and a taint that keeps away the pods not tolerating it.",
+         "value": {
+          "targetSpec": {
+           "desiredNodes": 2,
+           "name": "my-gpu-nodepool",
+           "nodeConfig": {
+            "flavor": "t2-45"
+           },
+           "template": {
+            "metadata": {
+             "labels": {
+              "workload": "gpu"
+             }
+            },
+            "spec": {
+             "taints": [
+              {
+               "effect": "NoSchedule",
+               "key": "workload",
+               "value": "gpu"
+              }
+             ]
+            }
+           }
+          }
+         }
+        },
+        "Create a fixed-size nodepool": {
+         "summary": "Request body for a nodepool with a fixed number of nodes. Only the node count and the flavor are required.",
+         "value": {
+          "targetSpec": {
+           "desiredNodes": 3,
+           "name": "my-nodepool",
+           "nodeConfig": {
+            "flavor": "b3-8"
+           }
+          }
+         }
+        },
+        "Create a monthly-billed nodepool with anti-affinity": {
+         "summary": "Request body for a nodepool billed monthly, with its nodes spread across distinct hypervisors. Both settings are immutable after creation, and anti-affinity caps the nodepool size.",
+         "value": {
+          "targetSpec": {
+           "antiAffinity": {
+            "enabled": true,
+            "policy": "HARD"
+           },
+           "billingType": "MONTHLY",
+           "desiredNodes": 3,
+           "name": "my-monthly-nodepool",
+           "nodeConfig": {
+            "flavor": "b2-7"
+           }
+          }
+         }
+        },
+        "Create a nodepool in an availability zone": {
+         "summary": "Request body for a nodepool placed in one availability zone of a 3-AZ region. Create one nodepool per zone to spread the nodes across the region.",
+         "value": {
+          "targetSpec": {
+           "availabilityZone": "eu-west-par-a",
+           "desiredNodes": 3,
+           "name": "my-nodepool-zone-a",
+           "nodeConfig": {
+            "flavor": "b3-8"
+           }
+          }
+         }
+        },
+        "Create an autoscaled nodepool": {
+         "summary": "Request body for a nodepool whose node count varies between minNodes and maxNodes with the cluster load. desiredNodes must be at least minNodes.",
+         "value": {
+          "targetSpec": {
+           "autoscaler": {
+            "enabled": true,
+            "maxNodes": 10,
+            "minNodes": 2
+           },
+           "desiredNodes": 2,
+           "name": "my-autoscaled-nodepool",
+           "nodeConfig": {
+            "flavor": "b3-8"
+           }
+          }
+         }
+        }
+       },
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolCreation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Nodepool"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Create a nodepool in a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.managedKubernetes.NodepoolCreation\nresult = client.post(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool\",\n\ttargetSpec = None, # Desired nodepool specification (type: publicCloud.managedKubernetes.NodepoolTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.managedKubernetes.NodepoolCreation\n$result = $ovh->post(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool\", array(\n\ttargetSpec => null, // Desired nodepool specification (type: publicCloud.managedKubernetes.NodepoolTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Node Pools@@@30"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/nodepool/create",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}": {
+   "delete": {
+    "operationId": "deleteKubernetesNodepool",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Node pool ID",
+      "in": "path",
+      "name": "nodePoolId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Nodepool"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Delete a nodepool of a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.delete(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->delete(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Node Pools@@@40"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/nodepool/delete",
+      "required": true
+     }
+    ]
+   },
+   "get": {
+    "operationId": "getKubernetesNodepool",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Node pool ID",
+      "in": "path",
+      "name": "nodePoolId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Nodepool"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Get a nodepool of a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Node Pools@@@20"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/nodepool/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "put": {
+    "operationId": "editKubernetesNodepool",
+    "parameters": [
+     {
+      "description": "Managed kubernetes ID",
+      "in": "path",
+      "name": "managedKubernetesId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Node pool ID",
+      "in": "path",
+      "name": "nodePoolId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.managedKubernetes.Nodepool"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Update a nodepool of a managed Kubernetes cluster",
+    "tags": [
+     "Managed Kubernetes Service"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.managedKubernetes.NodepoolUpdate\nresult = client.put(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\",\n\tchecksum = None, # Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins). (type: string, nullable)\n\ttargetSpec = None, # Updated nodepool specification with mutable fields only (type: publicCloud.managedKubernetes.NodepoolUpdateTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.managedKubernetes.NodepoolUpdate\n$result = $ovh->put(\"/v2/publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}/nodepool/{nodePoolId}\", array(\n\tchecksum => null, // Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins). (type: string, nullable)\n\ttargetSpec => null, // Updated nodepool specification with mutable fields only (type: publicCloud.managedKubernetes.NodepoolUpdateTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Container",
+      "Managed Kubernetes Service",
+      "Node Pools@@@50"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:managedKubernetes/nodepool/edit",
+      "required": true
+     }
+    ]
+   }
+  }
+ },
+ "schemas": {
+  "common.CurrentTask": {
+   "description": "Asynchronous operation currently running",
+   "properties": {
+    "errors": {
+     "description": "Errors that occurred on the task",
+     "items": {
+      "$ref": "#/components/schemas/common.TaskError"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "id": {
+     "description": "Identifier of the current task",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "link": {
+     "description": "Link to the task details",
+     "readOnly": true,
+     "type": "string"
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.CurrentTaskStatusEnum"
+      }
+     ],
+     "description": "Current global status of the current task",
+     "nullable": true,
+     "readOnly": true
+    },
+    "type": {
+     "description": "Type of the current task",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "common.CurrentTaskStatusEnum": {
+   "description": "Current status of a task. A task in ERROR cannot be retried without your inputs. PENDING tasks will be executed as soon as possible. A RUNNING task is currently executing your original request. SCHEDULED is used for tasks that will be executed in the future.",
+   "enum": [
+    "ERROR",
+    "PENDING",
+    "RUNNING",
+    "SCHEDULED",
+    "WAITING_USER_INPUT"
+   ],
+   "type": "string"
+  },
+  "common.ResourceStatusEnum": {
+   "description": "Current status of a resource",
+   "enum": [
+    "CREATING",
+    "CREATION_PLANNED",
+    "DELETING",
+    "ERROR",
+    "OUT_OF_SYNC",
+    "READY",
+    "SUSPENDED",
+    "UNKNOWN",
+    "UPDATING"
+   ],
+   "type": "string"
+  },
+  "common.TaskError": {
+   "description": "Errors that occurred on the task",
+   "properties": {
+    "message": {
+     "description": "Error description",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "ip": {
+   "description": "IP address (e.g., 192.0.2.0)",
+   "example": "192.0.2.0",
+   "format": "ipv4",
+   "type": "string"
+  },
+  "ipBlock": {
+   "description": "IP (v4 or v6) CIDR notation (e.g., 192.0.2.0/24)",
+   "example": "192.0.2.0/24",
+   "format": "ip-block",
+   "type": "string"
+  },
+  "ipv4Block": {
+   "description": "IPv4 CIDR notation (e.g., 192.0.2.0/24)",
+   "example": "192.0.2.0/24",
+   "format": "ipv4-block",
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.AdmissionPlugin": {
+   "description": "A Kubernetes admission plugin configuration",
+   "properties": {
+    "enabled": {
+     "description": "Whether the admission plugin is enabled",
+     "type": "boolean"
+    }
+   },
+   "required": [
+    "enabled"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AntiAffinity": {
+   "description": "Anti-affinity placement of the nodepool nodes",
+   "properties": {
+    "enabled": {
+     "description": "Whether anti-affinity placement is enabled for the nodepool",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "policy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AntiAffinityPolicyEnum"
+      }
+     ],
+     "description": "Placement policy applied when anti-affinity is enabled",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AntiAffinityPolicyEnum": {
+   "description": "Placement policy between nodepool nodes. HARD spreads nodes across distinct hypervisors and caps the nodepool at the size the anti-affinity group allows.",
+   "enum": [
+    "HARD"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.ApiServer": {
+   "description": "Cluster control-plane configuration: exposure and IP filtering (access) and admission plugins",
+   "properties": {
+    "access": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ApiServerAccess"
+      }
+     ],
+     "description": "Exposure and IP filtering of the API server",
+     "nullable": true
+    },
+    "admissionPlugins": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.AdmissionPlugin"
+     },
+     "description": "Admission plugin configurations. Plugin names are validated against a platform allowlist. An unknown name is rejected with 400.",
+     "nullable": true,
+     "type": "object"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ApiServerAccess": {
+   "description": "IP filtering for the cluster API server",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AuthorizedIps"
+      }
+     ],
+     "description": "IP allowlist for the API server",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ApiServerPublicEndpoint": {
+   "description": "Public endpoint exposing the cluster API server",
+   "properties": {
+    "url": {
+     "description": "URL of the control plane, available once the cluster is ready",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AttachFloatingIp": {
+   "description": "Floating IP attachment for the nodepool nodes",
+   "properties": {
+    "enabled": {
+     "description": "Whether a floating IP is attached to each node of the nodepool",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Authentication": {
+   "description": "Control-plane authentication. The type field selects the variant.",
+   "properties": {
+    "oidc": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Oidc"
+      }
+     ],
+     "description": "Single-provider OpenID Connect payload. Present when type is OIDC, absent otherwise.",
+     "nullable": true
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AuthenticationTypeEnum"
+      }
+     ],
+     "description": "Selected authentication variant"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AuthenticationTypeEnum": {
+   "description": "Control-plane authentication variant. OIDC uses single-provider OpenID Connect.",
+   "enum": [
+    "OIDC"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.AuthorizedIpRule": {
+   "description": "A single allow rule in the API server IP allowlist",
+   "properties": {
+    "cidr": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ipBlock"
+      }
+     ],
+     "description": "Authorized CIDR block, for example 203.0.113.0/24"
+    }
+   },
+   "required": [
+    "cidr"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AuthorizedIps": {
+   "description": "IP allowlist for the API server. When no rule is set, any IP can reach the API server. When at least one rule is set, any IP that no rule allows is blocked.",
+   "properties": {
+    "rules": {
+     "description": "Authorization rules for the API server",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.AuthorizedIpRule"
+     },
+     "nullable": true,
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AutoUpgrade": {
+   "description": "Automatic Kubernetes version upgrade policy for the patch track",
+   "properties": {
+    "patch": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AutoUpgradeTrack"
+      }
+     ],
+     "description": "Automatic upgrade track for patch versions, for example 1.34.1-1 to 1.34.2-1. Enabled by default.",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AutoUpgradeTrack": {
+   "description": "Configuration of a single automatic upgrade track",
+   "properties": {
+    "enabled": {
+     "description": "Whether automatic upgrade is enabled for this track",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Autoscaler": {
+   "description": "Automatic node scaling for the nodepool. When enabled, the node count varies between minNodes and maxNodes based on cluster load.",
+   "properties": {
+    "enabled": {
+     "description": "Whether automatic scaling is enabled for the nodepool",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "maxNodes": {
+     "description": "Maximum number of nodes the autoscaler provisions",
+     "nullable": true,
+     "type": "integer"
+    },
+    "minNodes": {
+     "description": "Minimum number of nodes the autoscaler maintains. Lower bound of desiredNodes.",
+     "nullable": true,
+     "type": "integer"
+    },
+    "scaleDown": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AutoscalerScaleDown"
+      }
+     ],
+     "description": "Thresholds governing when the autoscaler removes underused nodes",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.AutoscalerScaleDown": {
+   "description": "Scale-down thresholds the autoscaler applies when removing underused nodes",
+   "properties": {
+    "unneededTimeSeconds": {
+     "description": "Time in seconds a node must stay below the utilization threshold before it is removed",
+     "nullable": true,
+     "type": "integer"
+    },
+    "unreadyTimeSeconds": {
+     "description": "Time in seconds an unready node is kept before it is removed",
+     "nullable": true,
+     "type": "integer"
+    },
+    "utilizationThreshold": {
+     "description": "Node utilization ratio below which a node becomes a scale-down candidate, as a fraction between 0 and 1. Defaults to 0.5.",
+     "nullable": true,
+     "type": "number"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumClusterMesh": {
+   "description": "ClusterMesh multi-cluster connectivity configuration for the Cilium CNI",
+   "properties": {
+    "apiServer": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumClusterMeshApiServer"
+      }
+     ],
+     "description": "ClusterMesh API server exposure settings",
+     "nullable": true
+    },
+    "enabled": {
+     "description": "Whether ClusterMesh is enabled",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumClusterMeshApiServer": {
+   "description": "ClusterMesh API server exposure settings for the Cilium CNI",
+   "properties": {
+    "nodePort": {
+     "description": "Node port exposing the ClusterMesh API server",
+     "nullable": true,
+     "type": "integer"
+    },
+    "serviceType": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumClusterMeshServiceTypeEnum"
+      }
+     ],
+     "description": "Kubernetes service type exposing the ClusterMesh API server",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumClusterMeshServiceTypeEnum": {
+   "description": "Kubernetes service type exposing the ClusterMesh API server",
+   "enum": [
+    "LoadBalancer",
+    "NodePort"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.CiliumHubble": {
+   "description": "Hubble observability configuration for the Cilium CNI",
+   "properties": {
+    "enabled": {
+     "description": "Whether Hubble observability is enabled",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "relay": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumHubbleRelay"
+      }
+     ],
+     "description": "Hubble relay configuration",
+     "nullable": true
+    },
+    "ui": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumHubbleUi"
+      }
+     ],
+     "description": "Hubble UI configuration",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumHubbleRelay": {
+   "description": "Hubble relay configuration for the Cilium CNI",
+   "properties": {
+    "enabled": {
+     "description": "Whether the Hubble relay is enabled",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumHubbleUi": {
+   "description": "Hubble UI configuration for the Cilium CNI",
+   "properties": {
+    "backendResources": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumResourceRequirements"
+      }
+     ],
+     "description": "Compute resource requirements of the Hubble UI backend",
+     "nullable": true
+    },
+    "enabled": {
+     "description": "Whether the Hubble UI is enabled",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "frontendResources": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumResourceRequirements"
+      }
+     ],
+     "description": "Compute resource requirements of the Hubble UI frontend",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumResourceList": {
+   "description": "Kubernetes compute resource quantities for a Cilium component",
+   "properties": {
+    "cpu": {
+     "description": "CPU resource quantity, for example 250m or 1",
+     "nullable": true,
+     "type": "string"
+    },
+    "memory": {
+     "description": "Memory resource quantity, for example 128Mi or 1Gi",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CiliumResourceRequirements": {
+   "description": "Kubernetes compute resource requirements for a Cilium component",
+   "properties": {
+    "limits": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumResourceList"
+      }
+     ],
+     "description": "Maximum compute resources allowed",
+     "nullable": true
+    },
+    "requests": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumResourceList"
+      }
+     ],
+     "description": "Minimum compute resources guaranteed",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Cluster": {
+   "description": "A managed Kubernetes cluster",
+   "properties": {
+    "checksum": {
+     "description": "Concurrency control hash of the target specification",
+     "readOnly": true,
+     "type": "string"
+    },
+    "createdAt": {
+     "description": "Cluster creation timestamp",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "currentState": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterCurrentState"
+      }
+     ],
+     "description": "Actual cluster state",
+     "readOnly": true
+    },
+    "currentTasks": {
+     "description": "In-progress asynchronous operations on the cluster",
+     "items": {
+      "$ref": "#/components/schemas/common.CurrentTask"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "id": {
+     "description": "Unique identifier of the cluster",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "resourceStatus": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.ResourceStatusEnum"
+      }
+     ],
+     "description": "Current lifecycle status of the cluster",
+     "readOnly": true
+    },
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterTargetSpec"
+      }
+     ],
+     "description": "Desired cluster specification",
+     "readOnly": true
+    },
+    "updatedAt": {
+     "description": "Last cluster modification timestamp",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ClusterCreation": {
+   "description": "Request body for creating a managed Kubernetes cluster",
+   "properties": {
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterTargetSpec"
+      }
+     ],
+     "description": "Desired cluster specification"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ClusterCurrentState": {
+   "description": "Observed state of the cluster as reported by the backend. May differ from targetSpec while the cluster reconciles, or when the cluster is changed outside the API (resourceStatus becomes OUT_OF_SYNC).",
+   "properties": {
+    "apiServer": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CurrentStateApiServer"
+      }
+     ],
+     "description": "Observed API server state: configuration and resolved control-plane URL",
+     "nullable": true,
+     "readOnly": true
+    },
+    "authentication": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CurrentStateAuthentication"
+      }
+     ],
+     "description": "Observed control-plane authentication state",
+     "nullable": true,
+     "readOnly": true
+    },
+    "autoUpgrade": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AutoUpgrade"
+      }
+     ],
+     "description": "Observed automatic Kubernetes version upgrade policy",
+     "nullable": true,
+     "readOnly": true
+    },
+    "cni": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cni"
+      }
+     ],
+     "description": "Observed Container Network Interface plugin and its settings",
+     "nullable": true,
+     "readOnly": true
+    },
+    "deployedVersion": {
+     "description": "Full Kubernetes version currently deployed on the cluster, for example 1.34.1-2",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "ipAllocationPolicy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.IpAllocationPolicy"
+      }
+     ],
+     "description": "Observed internal pod and service CIDRs allocated by the backend, including any applied platform defaults",
+     "nullable": true,
+     "readOnly": true
+    },
+    "name": {
+     "description": "Observed cluster name",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Network"
+      }
+     ],
+     "description": "Observed network topology and resolved network identifiers",
+     "nullable": true,
+     "readOnly": true
+    },
+    "plan": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.PlanNameEnum"
+      }
+     ],
+     "description": "Observed platform tier (FREE or STANDARD)",
+     "nullable": true,
+     "readOnly": true
+    },
+    "region": {
+     "description": "Observed deployment region identifier",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "version": {
+     "description": "Minor Kubernetes version currently running on the cluster, for example 1.34. See deployedVersion for the full version.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ClusterTargetSpec": {
+   "description": "Desired specification of the cluster",
+   "properties": {
+    "apiServer": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ApiServer"
+      }
+     ],
+     "description": "Control-plane exposure, IP filtering, and admission plugins",
+     "nullable": true
+    },
+    "authentication": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Authentication"
+      }
+     ],
+     "description": "Control-plane authentication variant",
+     "nullable": true
+    },
+    "autoUpgrade": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AutoUpgrade"
+      }
+     ],
+     "description": "Automatic Kubernetes version upgrade policy, by track",
+     "nullable": true
+    },
+    "cni": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Cni"
+      }
+     ],
+     "description": "Container Network Interface plugin"
+    },
+    "ipAllocationPolicy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.IpAllocationPolicy"
+      }
+     ],
+     "description": "Internal pod and service addressing. Immutable after creation.",
+     "nullable": true
+    },
+    "name": {
+     "description": "Cluster name. Not an identifier. Can be changed after creation by PUT. Automatically generated when omitted at creation.",
+     "nullable": true,
+     "type": "string"
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Network"
+      }
+     ],
+     "description": "Network topology of the cluster nodes. The variant and its identifiers are immutable after creation. defaultEgress remains mutable."
+    },
+    "plan": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.PlanNameEnum"
+      }
+     ],
+     "description": "Platform tier (FREE or STANDARD)"
+    },
+    "region": {
+     "description": "Deployment region name",
+     "type": "string"
+    },
+    "version": {
+     "description": "Desired Kubernetes version. On creation, minor, for example 1.34 or full, for example 1.34.1-2. A minor resolves to its latest patch. On update, minor or full.",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "required": [
+    "cni",
+    "network",
+    "plan",
+    "region"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ClusterUpdate": {
+   "description": "Request body for updating a managed Kubernetes cluster",
+   "properties": {
+    "checksum": {
+     "description": "Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins).",
+     "nullable": true,
+     "type": "string"
+    },
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ClusterUpdateTargetSpec"
+      }
+     ],
+     "description": "Updated cluster specification with mutable fields only"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.ClusterUpdateTargetSpec": {
+   "description": "Desired specification of the cluster on update, restricted to the mutable surface. Immutable fields (region, plan, network variant and identifiers, cni variant, ipAllocationPolicy) are excluded from the body. Sending any is rejected with 400. Every configured mutable field must be present. A missing configured field is rejected with 400.",
+   "properties": {
+    "apiServer": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ApiServer"
+      }
+     ],
+     "description": "Control-plane exposure, IP filtering, and admission plugins",
+     "nullable": true
+    },
+    "authentication": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Authentication"
+      }
+     ],
+     "description": "Control-plane authentication variant",
+     "nullable": true
+    },
+    "autoUpgrade": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AutoUpgrade"
+      }
+     ],
+     "description": "Automatic Kubernetes version upgrade policy, by track",
+     "nullable": true
+    },
+    "cni": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniUpdate"
+      }
+     ],
+     "description": "Mutable CNI settings only. The CNI variant is immutable. Its discriminant must not be sent.",
+     "nullable": true
+    },
+    "name": {
+     "description": "Cluster name. Not an identifier. Can be changed after creation.",
+     "type": "string"
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NetworkUpdate"
+      }
+     ],
+     "description": "Mutable network settings only. The network variant and its identifiers are immutable and must not be sent.",
+     "nullable": true
+    },
+    "version": {
+     "description": "Desired Kubernetes version, full, for example 1.34.1-2 or minor, for example 1.34. The current minor changes nothing. The next minor upgrades to its latest patch. Changing this drives a version upgrade reconciliation.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name",
+    "version"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Cni": {
+   "description": "Container Network Interface plugin. FREE requires CANAL, STANDARD requires CILIUM. A mismatch is rejected with 400. The variant and the Canal kube-proxy mode are immutable after creation. Other internal settings stay mutable.",
+   "properties": {
+    "canal": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniCanal"
+      }
+     ],
+     "description": "Canal payload, valid only on the FREE plan. Present when type is CANAL, absent otherwise.",
+     "nullable": true
+    },
+    "cilium": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniCilium"
+      }
+     ],
+     "description": "Cilium payload, valid only on the STANDARD plan. Present when type is CILIUM, absent otherwise.",
+     "nullable": true
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniTypeEnum"
+      }
+     ],
+     "description": "Selected CNI variant"
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CniCanal": {
+   "description": "Canal CNI configuration, valid only on the FREE plan. The kube-proxy mode is immutable after creation. Its other settings stay mutable.",
+   "properties": {
+    "kubeProxy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxy"
+      }
+     ],
+     "description": "kube-proxy configuration",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CniCanalUpdate": {
+   "description": "Mutable Canal CNI settings, valid only on the FREE plan. The kube-proxy mode is immutable.",
+   "properties": {
+    "kubeProxy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyUpdate"
+      }
+     ],
+     "description": "Mutable kube-proxy settings",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CniCilium": {
+   "description": "Cilium CNI configuration, valid only on the STANDARD plan",
+   "properties": {
+    "clusterId": {
+     "description": "ClusterMesh cluster identifier, between 1 and 255",
+     "nullable": true,
+     "type": "integer"
+    },
+    "clusterMesh": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumClusterMesh"
+      }
+     ],
+     "description": "ClusterMesh multi-cluster connectivity configuration",
+     "nullable": true
+    },
+    "hubble": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CiliumHubble"
+      }
+     ],
+     "description": "Hubble observability configuration",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CniTypeEnum": {
+   "description": "Container Network Interface. CANAL requires the FREE plan. CILIUM requires the STANDARD plan. A mismatch is rejected. Immutable after creation.",
+   "enum": [
+    "CANAL",
+    "CILIUM"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.CniUpdate": {
+   "description": "Mutable CNI settings. The variant is immutable and its discriminant must not be sent, else 400.",
+   "properties": {
+    "canal": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniCanalUpdate"
+      }
+     ],
+     "description": "Mutable Canal settings. Present on the FREE plan. The kube-proxy mode is immutable.",
+     "nullable": true
+    },
+    "cilium": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CniCilium"
+      }
+     ],
+     "description": "Mutable Cilium settings. Present on the STANDARD plan.",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CurrentStateApiServer": {
+   "description": "Observed API server state",
+   "properties": {
+    "access": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CurrentStateApiServerAccess"
+      }
+     ],
+     "description": "Observed exposure and IP filtering of the API server",
+     "nullable": true,
+     "readOnly": true
+    },
+    "admissionPlugins": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.AdmissionPlugin"
+     },
+     "description": "Observed admission plugin configurations",
+     "nullable": true,
+     "readOnly": true,
+     "type": "object"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CurrentStateApiServerAccess": {
+   "description": "Observed exposure of the cluster API server: public endpoint and IP filtering",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AuthorizedIps"
+      }
+     ],
+     "description": "Observed IP allowlist for the API server",
+     "nullable": true,
+     "readOnly": true
+    },
+    "publicEndpoint": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.ApiServerPublicEndpoint"
+      }
+     ],
+     "description": "Observed public endpoint of the API server",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CurrentStateAuthentication": {
+   "description": "Observed control-plane authentication state",
+   "properties": {
+    "oidc": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.CurrentStateOidc"
+      }
+     ],
+     "description": "Observed OpenID Connect configuration, present when type is OIDC",
+     "nullable": true,
+     "readOnly": true
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AuthenticationTypeEnum"
+      }
+     ],
+     "description": "Observed active authentication variant",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.CurrentStateOidc": {
+   "description": "Observed single-provider OpenID Connect configuration",
+   "properties": {
+    "caContent": {
+     "description": "CA certificate of the OIDC provider, PEM-encoded",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "clientId": {
+     "description": "Identifier of the OIDC client",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "groupsClaim": {
+     "description": "JWT claims used as Kubernetes groups",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "groupsPrefix": {
+     "description": "Prefix prepended to group claims",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "issuerUrl": {
+     "description": "OIDC issuer URL",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "requiredClaim": {
+     "description": "Claims that must be present in the JWT token",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "signingAlgs": {
+     "description": "Accepted signing algorithms for OIDC tokens",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.OidcSigningAlgEnum"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "usernameClaim": {
+     "description": "JWT claim used as the Kubernetes username",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "usernamePrefix": {
+     "description": "Prefix prepended to username claims",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.DefaultEgress": {
+   "description": "Default egress route for nodes on a private network cluster. `userGateway` is only allowed when `type` is `USER_GATEWAY`. It is required on the `FREE` plan and rejected on the `STANDARD` plan. On the `STANDARD` plan, `USER_GATEWAY` configures no gateway on the nodes. The cluster does not check the egress route.",
+   "properties": {
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.DefaultEgressTypeEnum"
+      }
+     ],
+     "description": "Default egress route type for the cluster nodes"
+    },
+    "userGateway": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.UserGateway"
+      }
+     ],
+     "description": "User-provided egress gateway. Only allowed when `type` is `USER_GATEWAY`. Required when `type` is `USER_GATEWAY` on the `FREE` plan. Rejected on the `STANDARD` plan.",
+     "nullable": true
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.DefaultEgressTypeEnum": {
+   "description": "Default egress route for nodes on a private network cluster. NODE_PUBLIC_INTERFACE uses the public interface. MANAGED_GATEWAY uses the subnet gateway. USER_GATEWAY uses a caller-provided gateway (requires userGateway).",
+   "enum": [
+    "MANAGED_GATEWAY",
+    "NODE_PUBLIC_INTERFACE",
+    "USER_GATEWAY"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.IpAllocationPolicy": {
+   "description": "Internal pod and service addressing. Both CIDRs are immutable after creation. When omitted, platform defaults apply.",
+   "properties": {
+    "pods": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ipv4Block"
+      }
+     ],
+     "description": "IPv4 CIDR block allocated for pod networking, for example 10.0.0.0/16. Immutable after creation. A non-IPv4, invalid or overlapping CIDR is rejected with 400.",
+     "nullable": true
+    },
+    "services": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ipv4Block"
+      }
+     ],
+     "description": "IPv4 CIDR block allocated for service networking, for example 10.96.0.0/12. Immutable after creation. A non-IPv4, invalid or overlapping CIDR is rejected with 400.",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.KubeProxy": {
+   "description": "kube-proxy configuration for the Canal CNI",
+   "properties": {
+    "iptables": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyIptables"
+      }
+     ],
+     "description": "iptables mode payload. Provided when mode is IPTABLES. Must be absent otherwise.",
+     "nullable": true
+    },
+    "ipvs": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyIpvs"
+      }
+     ],
+     "description": "IPVS mode payload. Provided when mode is IPVS. Must be absent otherwise.",
+     "nullable": true
+    },
+    "mode": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyModeEnum"
+      }
+     ],
+     "description": "Selected kube-proxy mode. Immutable after creation."
+    }
+   },
+   "required": [
+    "mode"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.KubeProxyIptables": {
+   "description": "Kube-proxy iptables mode settings",
+   "properties": {
+    "minSyncPeriod": {
+     "description": "The minimum period that iptables rules are refreshed, in RFC3339 duration format, for example `PT60S`",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    },
+    "syncPeriod": {
+     "description": "The period that iptables rules are refreshed, in RFC3339 duration format, for example `PT60S`. Must be greater than 0.",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.KubeProxyIpvs": {
+   "description": "Kube-proxy IPVS mode settings",
+   "properties": {
+    "minSyncPeriod": {
+     "description": "The minimum period that ipvs rules are refreshed in RFC3339 duration format, for example `PT60S`",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    },
+    "scheduler": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyIpvsSchedulerEnum"
+      }
+     ],
+     "description": "IPVS scheduling algorithm",
+     "nullable": true
+    },
+    "syncPeriod": {
+     "description": "The period that ipvs rules are refreshed in RFC3339 duration format, for example `PT60S`. Must be greater than 0.",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    },
+    "tcpFinTimeout": {
+     "description": "The timeout value used for IPVS TCP sessions after receiving a FIN in RFC3339 duration format, for example `PT60S`. Defaults to `PT0S`, which preserves the current timeout value on the system.",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    },
+    "tcpTimeout": {
+     "description": "The timeout value used for idle IPVS TCP sessions in RFC3339 duration format, for example `PT60S`. Defaults to `PT0S`, which preserves the current timeout value on the system. Cannot be set between `PT0S` and `PT5S`, in order to prevent in-cluster networking issues.",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    },
+    "udpTimeout": {
+     "description": "The timeout value used for IPVS UDP packets in RFC3339 duration format, for example `PT60S`. Defaults to `PT0S`, which preserves the current timeout value on the system.",
+     "format": "duration",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.KubeProxyIpvsSchedulerEnum": {
+   "description": "Algorithm IPVS uses to pick the backend pod for a new connection. ROUND_ROBIN cycles through backends. LEAST_CONNECTION picks the backend with the fewest active connections. SHORTEST_EXPECTED_DELAY and NEVER_QUEUE weight the choice on expected latency. DESTINATION_HASHING and SOURCE_HASHING pin a connection to a backend based on the destination or source address.",
+   "enum": [
+    "DESTINATION_HASHING",
+    "LEAST_CONNECTION",
+    "NEVER_QUEUE",
+    "ROUND_ROBIN",
+    "SHORTEST_EXPECTED_DELAY",
+    "SOURCE_HASHING"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.KubeProxyModeEnum": {
+   "description": "kube-proxy mode for the Canal CNI",
+   "enum": [
+    "IPTABLES",
+    "IPVS"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.KubeProxyUpdate": {
+   "description": "Mutable kube-proxy settings for the Canal CNI. The mode is immutable after creation.",
+   "properties": {
+    "iptables": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyIptables"
+      }
+     ],
+     "description": "iptables mode payload. Provided when the cluster runs in IPTABLES mode. Must be absent otherwise.",
+     "nullable": true
+    },
+    "ipvs": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.KubeProxyIpvs"
+      }
+     ],
+     "description": "IPVS mode payload. Provided when the cluster runs in IPVS mode. Must be absent otherwise.",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Network": {
+   "description": "Network topology of the cluster nodes. Immutable after creation. For VRACK, the vrack identifiers are immutable while defaultEgress stays mutable.",
+   "properties": {
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NetworkTypeEnum"
+      }
+     ],
+     "description": "Selected network topology variant"
+    },
+    "vrack": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NetworkVrack"
+      }
+     ],
+     "description": "Private network (vRack) payload. Required when type is VRACK. Must be absent otherwise.",
+     "nullable": true
+    }
+   },
+   "required": [
+    "type"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NetworkTypeEnum": {
+   "description": "Network topology of the cluster nodes. PUBLIC for a public cluster. VRACK for a vRack private network cluster. Immutable after creation.",
+   "enum": [
+    "PUBLIC",
+    "VRACK"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.NetworkUpdate": {
+   "description": "Mutable network settings. The variant and its identifiers are immutable and must not be sent, else 400.",
+   "properties": {
+    "vrack": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NetworkVrackUpdate"
+      }
+     ],
+     "description": "Mutable private network (vRack) settings. Present for a vRack cluster.",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NetworkVrack": {
+   "description": "Private network (vRack) topology for cluster nodes. `privateNetworkId`, `subnetId` and `publicNetworkingDisabled` are immutable after creation. `defaultEgress` stays mutable.",
+   "properties": {
+    "defaultEgress": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.DefaultEgress"
+      }
+     ],
+     "description": "Default egress route for the cluster nodes. When omitted, `type` defaults to `MANAGED_GATEWAY` on the `STANDARD` plan and `NODE_PUBLIC_INTERFACE` on the `FREE` plan.",
+     "nullable": true
+    },
+    "loadBalancerSubnetId": {
+     "description": "Identifier of the subnet used by load balancers. Immutable after creation on the `STANDARD` plan.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    },
+    "privateNetworkId": {
+     "description": "Identifier of the target private network. Immutable after creation.",
+     "format": "uuid",
+     "type": "string"
+    },
+    "publicNetworkingDisabled": {
+     "description": "Whether public network access is disabled on the cluster nodes. Immutable after creation. Setting it to `true` is rejected when `defaultEgress.type` is `NODE_PUBLIC_INTERFACE`. Defaults to `false`.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "subnetId": {
+     "description": "Subnet identifier used by cluster nodes. Immutable after creation.",
+     "format": "uuid",
+     "type": "string"
+    }
+   },
+   "required": [
+    "privateNetworkId",
+    "subnetId"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NetworkVrackUpdate": {
+   "description": "Mutable private network (vRack) settings. The variant and its identifiers are immutable and must not be sent.",
+   "properties": {
+    "defaultEgress": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.DefaultEgress"
+      }
+     ],
+     "description": "Default egress route for the cluster nodes",
+     "nullable": true
+    },
+    "loadBalancerSubnetId": {
+     "description": "Subnet identifier used by load balancers. Immutable on STANDARD plan.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodeConfig": {
+   "description": "Hardware configuration of the nodepool nodes",
+   "properties": {
+    "attachFloatingIp": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AttachFloatingIp"
+      }
+     ],
+     "description": "Floating IP attachment for the nodepool nodes",
+     "nullable": true
+    },
+    "flavor": {
+     "description": "Node flavor identifier defining the CPU, memory and disk of each node, for example b3-8. Immutable after creation.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "flavor"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodeTemplate": {
+   "description": "Kubernetes metadata and scheduling settings applied to every node of the nodepool",
+   "properties": {
+    "metadata": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeTemplateMetadata"
+      }
+     ],
+     "description": "Kubernetes metadata applied to each node",
+     "nullable": true
+    },
+    "spec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeTemplateSpec"
+      }
+     ],
+     "description": "Kubernetes scheduling settings applied to each node",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodeTemplateMetadata": {
+   "description": "Kubernetes metadata applied to every node of the nodepool",
+   "properties": {
+    "annotations": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Annotations applied to each node, as key-value pairs",
+     "nullable": true,
+     "type": "object"
+    },
+    "finalizers": {
+     "description": "Finalizers applied to each node, blocking deletion until the associated cleanup completes",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "labels": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Labels applied to each node, as key-value pairs",
+     "nullable": true,
+     "type": "object"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodeTemplateSpec": {
+   "description": "Kubernetes scheduling settings applied to every node of the nodepool",
+   "properties": {
+    "taints": {
+     "description": "Taints applied to each node",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.Taint"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "unschedulable": {
+     "description": "Whether the nodes are marked unschedulable, preventing new pods from being placed on them",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Nodepool": {
+   "description": "A nodepool of a managed Kubernetes cluster",
+   "properties": {
+    "checksum": {
+     "description": "Concurrency control hash of the target specification",
+     "readOnly": true,
+     "type": "string"
+    },
+    "createdAt": {
+     "description": "Nodepool creation timestamp",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "currentState": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolCurrentState"
+      }
+     ],
+     "description": "Actual nodepool state",
+     "readOnly": true
+    },
+    "currentTasks": {
+     "description": "In-progress asynchronous operations on the nodepool",
+     "items": {
+      "$ref": "#/components/schemas/common.CurrentTask"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "id": {
+     "description": "Unique identifier of the nodepool",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "resourceStatus": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.ResourceStatusEnum"
+      }
+     ],
+     "description": "Current lifecycle status of the nodepool",
+     "readOnly": true
+    },
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolTargetSpec"
+      }
+     ],
+     "description": "Desired nodepool specification",
+     "readOnly": true
+    },
+    "updatedAt": {
+     "description": "Last nodepool modification timestamp",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolBillingTypeEnum": {
+   "description": "Billing period for the nodepool nodes. HOURLY bills per hour. MONTHLY bills a fixed monthly rate. Immutable after creation.",
+   "enum": [
+    "HOURLY",
+    "MONTHLY"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.NodepoolCreation": {
+   "description": "Request body for creating a nodepool",
+   "properties": {
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolTargetSpec"
+      }
+     ],
+     "description": "Desired nodepool specification"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolCurrentState": {
+   "description": "Observed state of the nodepool. May differ from targetSpec while reconciling, or when the nodepool is changed outside the API (resourceStatus becomes OUT_OF_SYNC).",
+   "properties": {
+    "antiAffinity": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AntiAffinity"
+      }
+     ],
+     "description": "Observed anti-affinity placement of the nodepool nodes",
+     "nullable": true,
+     "readOnly": true
+    },
+    "autoscaler": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Autoscaler"
+      }
+     ],
+     "description": "Observed automatic node scaling configuration",
+     "nullable": true,
+     "readOnly": true
+    },
+    "availabilityZone": {
+     "description": "Observed availability zone the nodepool nodes are placed in",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "billingType": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolBillingTypeEnum"
+      }
+     ],
+     "description": "Observed billing period applied to the nodepool nodes",
+     "nullable": true,
+     "readOnly": true
+    },
+    "desiredNodes": {
+     "description": "Observed desired number of nodes in the nodepool",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "name": {
+     "description": "Observed nodepool name",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "nodeConfig": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeConfig"
+      }
+     ],
+     "description": "Observed hardware configuration of the nodepool nodes",
+     "nullable": true,
+     "readOnly": true
+    },
+    "rollout": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolRollout"
+      }
+     ],
+     "description": "Observed strategy used to apply node changes across the nodepool",
+     "nullable": true,
+     "readOnly": true
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolStatus"
+      }
+     ],
+     "description": "Observed size and readiness of the nodepool nodes",
+     "nullable": true,
+     "readOnly": true
+    },
+    "template": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeTemplate"
+      }
+     ],
+     "description": "Observed Kubernetes metadata and scheduling settings applied to the nodepool nodes",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolRollout": {
+   "description": "Observed strategy used to apply node changes across the nodepool",
+   "properties": {
+    "strategy": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolRolloutStrategyEnum"
+      }
+     ],
+     "description": "Strategy used to apply node changes across the nodepool",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolRolloutStrategyEnum": {
+   "description": "How node changes roll out across the nodepool. ROLLING_UPDATE replaces nodes progressively. IN_PLACE updates existing nodes without replacing them.",
+   "enum": [
+    "IN_PLACE",
+    "ROLLING_UPDATE"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.NodepoolStatus": {
+   "description": "Observed size and readiness of the nodepool nodes",
+   "properties": {
+    "currentNodes": {
+     "description": "Number of nodes currently provisioned in the nodepool",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "readyNodes": {
+     "description": "Number of nodes reporting a Ready condition",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "upToDateNodes": {
+     "description": "Number of nodes running the current nodepool specification",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolTargetSpec": {
+   "description": "Desired specification for a nodepool",
+   "properties": {
+    "antiAffinity": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.AntiAffinity"
+      }
+     ],
+     "description": "Anti-affinity placement of the nodepool nodes. Immutable after creation.",
+     "nullable": true
+    },
+    "autoscaler": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Autoscaler"
+      }
+     ],
+     "description": "Automatic node scaling for the nodepool",
+     "nullable": true
+    },
+    "availabilityZone": {
+     "description": "Availability zone the nodepool nodes are placed in. Immutable after creation.",
+     "nullable": true,
+     "type": "string"
+    },
+    "billingType": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolBillingTypeEnum"
+      }
+     ],
+     "description": "Billing period applied to the nodepool nodes. Immutable after creation.",
+     "nullable": true
+    },
+    "desiredNodes": {
+     "description": "Desired number of nodes in the nodepool. When the autoscaler is enabled, must be at least autoscaler.minNodes.",
+     "nullable": true,
+     "type": "integer"
+    },
+    "name": {
+     "description": "Nodepool name. Immutable after creation.",
+     "nullable": true,
+     "type": "string"
+    },
+    "nodeConfig": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeConfig"
+      }
+     ],
+     "description": "Hardware configuration of the nodepool nodes. Immutable after creation."
+    },
+    "template": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeTemplate"
+      }
+     ],
+     "description": "Kubernetes metadata and scheduling settings applied to every node of the nodepool",
+     "nullable": true
+    }
+   },
+   "required": [
+    "nodeConfig"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolUpdate": {
+   "description": "Request body for updating a nodepool",
+   "properties": {
+    "checksum": {
+     "description": "Optional concurrency-control checksum. When supplied, it must match the resource's current checksum or the request is rejected with a 409 checksum-mismatch conflict. When omitted or empty, the concurrency check is skipped and the write is forced (last-write-wins).",
+     "nullable": true,
+     "type": "string"
+    },
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodepoolUpdateTargetSpec"
+      }
+     ],
+     "description": "Updated nodepool specification with mutable fields only"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.NodepoolUpdateTargetSpec": {
+   "description": "Desired nodepool specification on update. Mutable fields only.",
+   "properties": {
+    "autoscaler": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.Autoscaler"
+      }
+     ],
+     "description": "Automatic node scaling for the nodepool",
+     "nullable": true
+    },
+    "desiredNodes": {
+     "description": "Desired number of nodes in the nodepool. When the autoscaler is enabled, must be at least autoscaler.minNodes.",
+     "nullable": true,
+     "type": "integer"
+    },
+    "template": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.NodeTemplate"
+      }
+     ],
+     "description": "Kubernetes metadata and scheduling settings applied to every node of the nodepool",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.Oidc": {
+   "description": "Single-provider OpenID Connect configuration for control-plane authentication",
+   "properties": {
+    "caContent": {
+     "description": "CA certificate of the OIDC provider, PEM-encoded",
+     "nullable": true,
+     "type": "string"
+    },
+    "clientId": {
+     "description": "Identifier of the OIDC client",
+     "type": "string"
+    },
+    "groupsClaim": {
+     "description": "JWT claims to use as Kubernetes groups",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "groupsPrefix": {
+     "description": "Prefix prepended to group claims",
+     "nullable": true,
+     "type": "string"
+    },
+    "issuerUrl": {
+     "description": "OIDC issuer URL",
+     "type": "string"
+    },
+    "requiredClaim": {
+     "description": "Claims that must be present in the JWT token",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "signingAlgs": {
+     "description": "Accepted signing algorithms for OIDC tokens",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.managedKubernetes.OidcSigningAlgEnum"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "usernameClaim": {
+     "description": "JWT claim to use as the Kubernetes username",
+     "nullable": true,
+     "type": "string"
+    },
+    "usernamePrefix": {
+     "description": "Prefix prepended to username claims",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "required": [
+    "clientId",
+    "issuerUrl"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.OidcSigningAlgEnum": {
+   "description": "JSON Web Signature algorithm accepted for OIDC tokens. RS* are RSASSA-PKCS1-v1_5, ES* are ECDSA and PS* are RSASSA-PSS, each with the SHA-256, SHA-384 or SHA-512 digest.",
+   "enum": [
+    "ES256",
+    "ES384",
+    "ES512",
+    "PS256",
+    "PS384",
+    "PS512",
+    "RS256",
+    "RS384",
+    "RS512"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.PlanNameEnum": {
+   "description": "Plan offered for managed Kubernetes clusters",
+   "enum": [
+    "FREE",
+    "STANDARD"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.Taint": {
+   "description": "A Kubernetes taint applied to every node of the nodepool. Pods that do not tolerate the taint are kept off the nodes according to its effect.",
+   "properties": {
+    "effect": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.managedKubernetes.TaintEffectEnum"
+      }
+     ],
+     "description": "Effect applied to pods that do not tolerate the taint"
+    },
+    "key": {
+     "description": "Taint key",
+     "type": "string"
+    },
+    "value": {
+     "description": "Taint value matched by a pod toleration",
+     "type": "string"
+    }
+   },
+   "required": [
+    "effect",
+    "key",
+    "value"
+   ],
+   "type": "object"
+  },
+  "publicCloud.managedKubernetes.TaintEffectEnum": {
+   "description": "Effect a taint has on pods that do not tolerate it. NoSchedule blocks scheduling new pods. PreferNoSchedule avoids scheduling when possible. NoExecute also evicts running pods that do not tolerate it. Refer to the Kubernetes documentation to get more information.",
+   "enum": [
+    "NoExecute",
+    "NoSchedule",
+    "PreferNoSchedule"
+   ],
+   "type": "string"
+  },
+  "publicCloud.managedKubernetes.UserGateway": {
+   "description": "User-provided egress gateway for nodes on a private network cluster",
+   "properties": {
+    "ip": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ip"
+      }
+     ],
+     "description": "IP address of the user-provided egress gateway"
+    }
+   },
+   "required": [
+    "ip"
+   ],
+   "type": "object"
+  }
+ },
+ "source": "https://eu.api.ovh.com/v2/publicCloud.json?format=openapi3"
+}
