@@ -12,7 +12,7 @@ namespace, once its kinds exist.
    ```sh
    kubectl -n krateo-system create secret generic ovhcloud-service-account --from-file=client-id --from-file=client-secret
    ```
-   It reads two files, so the values don't end up in your shell's history. The files must not end with a line break.
+   It reads two files, so the values don't end up in your shell's history.
 
 ## Settings
 | Setting | Default | What it does |

@@ -10,7 +10,7 @@ spec:
   method: POST
   headers:
     Content-Type: application/x-www-form-urlencoded
-  body: 'grant_type=client_credentials&scope=all&client_id={{ `{{ index .account "client-id" | urlquery }}` }}&client_secret={{ `{{ index .account "client-secret" | urlquery }}` }}'
+  body: 'grant_type=client_credentials&scope=all&client_id={{ `{{ index .account "client-id" | trim | urlquery }}` }}&client_secret={{ `{{ index .account "client-secret" | trim | urlquery }}` }}'
   secrets:
     - name: account
       secretRef:
