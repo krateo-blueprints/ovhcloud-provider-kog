@@ -1,0 +1,2 @@
+# Only for the checks: the chart refuses to render without a project.
+projectId: "00000000000000000000000000000000"
