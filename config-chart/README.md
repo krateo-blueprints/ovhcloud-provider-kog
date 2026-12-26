@@ -26,6 +26,12 @@ namespace, once its kinds exist.
 | `tokenSecretName` | `ovhcloud-token` | the Secret with the current token |
 | `refreshInterval` | `30m` | how often a new token is fetched |
 
+## Is it working?
+- **With `renewToken: true`** the installation is Ready once the first token has arrived. If it stays at "not ready", look at the ExternalSecret
+  `ovhcloud-token`: usually the Secret from step 3 is missing or has no label.
+- **With `renewToken: false`** Krateo shows the installation as "unknown", not as Ready, because the settings have no state of their own. That is
+  not an error.
+
 ## Delete it
 Delete every cluster and node pool first. Without these settings the operator can't reach OVHcloud, and they go on running and costing money.
 The Secret with the service account stays: you created it.
