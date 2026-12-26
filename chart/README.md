@@ -67,3 +67,17 @@ spec:
 ## Delete it
 Delete every `KubernetesNodePool` and `KubernetesCluster` first, while the operator still runs. **Deleting a cluster deletes everything in it.**
 Without the operator these objects can't be removed, and the clusters go on running and costing money.
+
+These stay after you delete the operator. They do nothing and cost nothing:
+- The definitions `kubernetesclusterconfigurations.ovhcloud.krateo.io` and `kubernetesnodepoolconfigurations.ovhcloud.krateo.io`, and the
+  APIService `v1alpha1.ovhcloud.krateo.io`.
+- The `MutatingAdmissionPolicy` and `MutatingAdmissionPolicyBinding` named `krateo-oas-version-ovhcloud-krateo-io`.
+- One Secret per kind in the namespace of the installation. Its name ends in `-kubernetescluster-controller-digest-key` or
+  `-kubernetesnodepool-controller-digest-key`.
+
+A new installation works with them there. To remove them when nothing else uses `ovhcloud.krateo.io`:
+```sh
+kubectl delete crd kubernetesclusterconfigurations.ovhcloud.krateo.io kubernetesnodepoolconfigurations.ovhcloud.krateo.io
+kubectl delete mutatingadmissionpolicybinding,mutatingadmissionpolicy krateo-oas-version-ovhcloud-krateo-io
+kubectl -n krateo-system get secret -o name | grep -E 'kubernetes(cluster|nodepool)-controller-digest-key$' | xargs kubectl -n krateo-system delete
+```
