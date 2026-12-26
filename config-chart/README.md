@@ -3,7 +3,7 @@
 Settings for `ovhcloud-provider-kog`: in which Public Cloud project it works, and with which login. Install it after that chart, in the same
 namespace, once its kinds exist.
 
-**Alpha: not yet proven on OVHcloud.**
+**Alpha.** Fetching and renewing the token is tested against a stand-in for OVHcloud, not yet against OVHcloud itself.
 
 ## Before you install
 1. The `external-secrets` operator. It fetches a new access token before the old one ends (OVHcloud's tokens last an hour).

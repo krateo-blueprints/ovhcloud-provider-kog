@@ -3,7 +3,8 @@
 Operator for OVHcloud. It turns Managed Kubernetes clusters and their node pools into Kubernetes objects: create the object and OVHcloud
 creates the cluster, delete the object and OVHcloud deletes it.
 
-**Alpha.** On 26 December 2026 it created, changed and deleted a FREE cluster with a node pool of up to two machines on the real OVHcloud.
+**Alpha.** On 26 December 2026 it created, changed and deleted a FREE cluster with a node pool of up to two machines on the real
+OVHcloud, with `oasgen-provider` 1.22.0 and 1.24.0. Not tested there: a version upgrade, the STANDARD plan and private networks.
 
 | Kind (`ovhcloud.krateo.io`) | What it is |
 |---|---|

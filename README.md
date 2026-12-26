@@ -2,9 +2,11 @@
 
 OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
 
-**Alpha. Tried on the real OVHcloud, not released yet.**
+**Alpha.** Tested on the real OVHcloud on 26 December 2026.
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
+
+Both charts are in the index `https://krateo-blueprints.github.io/charts/operators`.
 
 | Folder | What it is |
 |---|---|
