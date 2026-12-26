@@ -44,6 +44,8 @@ check("a cluster without any version", C, "get", "responseTransform", nov,
 up = {**cluster, "resourceStatus": "UPDATING", "targetSpec": {**target, "version": "1.35"}}
 check("during an upgrade the wanted version counts", C, "get", "responseTransform", up,
       {**flat, "version": "1.35", "resourceStatus": "UPDATING"})
+check("one that is being deleted doesn't match its name", C, "findby", "responseTransform", {**cluster, "resourceStatus": "DELETING"},
+      {**flat, "resourceStatus": "DELETING", "name": "(being deleted)"})
 check("create wraps the body", C, "create", "requestTransform", target, {"targetSpec": target})
 check("an update sends only what can change", C, "update", "requestTransform",
       {"checksum": "x", "name": "a", "version": "1.34", "network": private},

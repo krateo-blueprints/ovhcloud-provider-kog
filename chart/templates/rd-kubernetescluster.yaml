@@ -31,18 +31,20 @@ spec:
         path: /publicCloud/project/{projectId}/managedKubernetes
         identifiersMatchPolicy: AND
         # OVHcloud wants the cursor of the next page in a request header, which oasgen-provider can't send yet. So ask for one
-        # large page, and stop with an error when OVHcloud announces another one (any value of that header): something not
-        # found in half a list must never be created again.
+        # large page, and stop with an error when OVHcloud announces another one: something not found in half a list must never
+        # be created again. "cursor" is never sent, because the walk ends after the first page. OVHcloud refuses unknown
+        # parameters, so nothing else may be added to the address.
         headers:
           - {name: X-Pagination-Size, value: "100"}
         pagination:
-          type: pageNumber
-          pageNumber:
-            request: {pageIn: query, pagePath: page, startPage: 1}
-            response:
-              header: {name: X-Pagination-Cursor-Next, matches: "", absentMeans: lastPage}
+          type: continuationToken
+          continuationToken:
+            request: {tokenIn: query, tokenPath: cursor}
+            response: {tokenIn: header, tokenPath: X-Pagination-Cursor-Next}
             maxPages: 1
         # Runs on each object of the list, not on the list.
+        # One that is being deleted stays in the list for a moment. It gets another name here, so that a new object with the same
+        # name doesn't take it over.
         # What OVHcloud leaves out is filled in with its default. oasgen-provider skips a setting that is missing from an answer, so
         # a change that OVHcloud refused for a while would be lost and still read as done.
         responseTransform: &one
@@ -55,12 +57,15 @@ spec:
               + {version: ([($r.targetSpec.version, $r.currentState.version) | minor] | first)}
               + {id: $r.id, checksum: $r.checksum, resourceStatus: $r.resourceStatus,
                  deployedVersion: $r.currentState.deployedVersion, url: $r.currentState.apiServer.access.publicEndpoint.url}
-              | with_entries(select(.value != null));
+              | with_entries(select(.value != null))
+              | if .resourceStatus == "DELETING" then .name = "(being deleted)" else . end;
             flat
       # Ready only when OVHcloud says READY: nobody can use it before. The handle is recorded and polled later, so a restart
       # doesn't create it twice.
       - action: create
         method: POST
+        # OVHcloud answers 201 to a create and 202 to a delete (seen on 26 December 2026); its document names only 200.
+        successCodes: [200, 201, 202]
         path: /publicCloud/project/{projectId}/managedKubernetes
         requestTransform:
           inline: '{targetSpec: .}'
@@ -89,6 +94,7 @@ spec:
       # OVHcloud refuses the parts of the network that can't change, so only the others are sent.
       - action: update
         method: PUT
+        successCodes: [200, 201, 202]
         path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
         fieldMapping:
           - inPath: managedKubernetesId
@@ -102,6 +108,7 @@ spec:
         responseTransform: *one
       - action: delete
         method: DELETE
+        successCodes: [200, 202, 204]
         path: /publicCloud/project/{projectId}/managedKubernetes/{managedKubernetesId}
         fieldMapping: *id
 {{- end }}

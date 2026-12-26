@@ -3,7 +3,7 @@
 Operator for OVHcloud. It turns Managed Kubernetes clusters and their node pools into Kubernetes objects: create the object and OVHcloud
 creates the cluster, delete the object and OVHcloud deletes it.
 
-**Alpha: generated from OVHcloud's interface description and checked, not yet proven on OVHcloud.**
+**Alpha.** On 26 December 2026 it created, changed and deleted a FREE cluster with a node pool of up to two machines on the real OVHcloud.
 
 | Kind (`ovhcloud.krateo.io`) | What it is |
 |---|---|
@@ -11,7 +11,7 @@ creates the cluster, delete the object and OVHcloud deletes it.
 | `KubernetesNodePool` | a group of equal machines in a cluster, with a fixed number or with the autoscaler |
 
 ## Before you install
-- `oasgen-provider` 1.22.0 or later. Krateo installs it.
+- `oasgen-provider` 1.22.0 or later, but not 1.23.0; 1.24.0 is recommended. Krateo installs it.
 - **Once per cluster.** A second installation of the same kinds is refused.
 - Then install `ovhcloud-provider-kog-config`: it holds the project and the login.
 
@@ -31,7 +31,8 @@ spec:
   cni: {type: CANAL}
   network: {type: PUBLIC}
 ```
-When the object is Ready, `status.url` is the address of the cluster and `status.id` its id. A node pool needs that id:
+When the object is Ready, `status.url` is the address of the cluster and `status.id` its id. **Wait for Ready before you create a node
+pool.** It needs that id:
 ```yaml
 apiVersion: ovhcloud.krateo.io/v1alpha1
 kind: KubernetesNodePool
@@ -53,6 +54,9 @@ spec:
 - **What can change later:** for a cluster the name, the version, the address filter, automatic patches, the default egress and the load
   balancer subnet; for a node pool the number of nodes, the autoscaler and the node template. Other changes are not applied and not reported.
 - **Version:** write the minor version, for example `1.34`. OVHcloud chooses the patch; `status.deployedVersion` shows it.
+- **Ready means created, and later that the settings match.** It doesn't follow OVHcloud's own state afterwards: during an upgrade, or when
+  OVHcloud reports an error, an object can still say Ready. `status.resourceStatus` shows OVHcloud's state
+  ([issue 1407](https://github.com/krateo-platformops/oasgen-provider/issues/1407)).
 - **With the autoscaler on**, OVHcloud chooses the number of nodes. `desiredNodes` then counts only at the start.
   To switch it off again, set `enabled: false`; removing the setting from the object leaves it on.
 - **What the object says wins:** a change made in OVHcloud's console to a setting in the object is overwritten at the next check, within about

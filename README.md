@@ -2,7 +2,7 @@
 
 OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
 
-**Alpha: generated and checked, not yet proven on OVHcloud. Nothing is released yet.**
+**Alpha. Tried on the real OVHcloud, not released yet.**
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
 
