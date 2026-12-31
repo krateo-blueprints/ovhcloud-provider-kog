@@ -3,16 +3,16 @@
 {{- range $kind := list "KubernetesCluster" "KubernetesNodePool" }}
 {{- if or (not $.Values.kinds) (has $kind $.Values.kinds) }}
 ---
-apiVersion: {{ $.Values.resourceGroup }}/v1alpha1
+apiVersion: {{ printf "%s/v1alpha1" $.Values.resourceGroup | quote }}
 kind: {{ $kind }}Configuration
 metadata:
-  name: {{ $.Values.configurationName }}
+  name: {{ $.Values.configurationName | quote }}
   namespace: {{ $.Release.Namespace }}
 spec:
   authentication:
     bearer:
       tokenRef:
-        name: {{ $.Values.tokenSecretName }}
+        name: {{ $.Values.tokenSecretName | quote }}
         namespace: {{ $.Release.Namespace }}
         key: token
   configuration:

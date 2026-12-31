@@ -6,7 +6,7 @@ metadata:
   namespace: {{ .Release.Namespace }}
 spec:
   oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-kubernetescluster/kubernetescluster.yaml
-  resourceGroup: {{ .Values.resourceGroup }}
+  resourceGroup: {{ .Values.resourceGroup | quote }}
   resource:
     kind: KubernetesCluster
     # OVHcloud allows two clusters with the same name. Name and region together find the cluster of a resource that has no id yet.
