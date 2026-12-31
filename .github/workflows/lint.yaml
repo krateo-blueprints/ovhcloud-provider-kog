@@ -47,6 +47,10 @@ jobs:
             if out=$(helm template x "/tmp/$c" --set notAValue=ci 2>&1); then echo "::error::$c accepted an unknown value"; exit 1; fi
             grep -q notAValue <<<"$out"
           done
+      - name: Text fields are checked and quoted
+        run: |
+          python3 -I .github/scripts/check_text_fields.py /tmp/chart
+          python3 -I .github/scripts/check_text_fields.py /tmp/config-chart
       - name: The transforms do what OVHcloud needs
         run: python3 hack/test-transforms.py /tmp/r.yaml
       - name: oasgen-provider accepts the definitions

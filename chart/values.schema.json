@@ -9,6 +9,7 @@
     },
     "resourceGroup": {
       "type": "string",
+      "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f\u2028\u2029\ufeff]*$",
       "title": "API group",
       "description": "API group of the kinds. Must be the same in both charts.",
       "default": "ovhcloud.krateo.io"

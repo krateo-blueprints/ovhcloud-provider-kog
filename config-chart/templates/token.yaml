@@ -3,7 +3,7 @@
 apiVersion: generators.external-secrets.io/v1alpha1
 kind: Webhook
 metadata:
-  name: {{ .Values.tokenSecretName }}
+  name: {{ .Values.tokenSecretName | quote }}
   namespace: {{ .Release.Namespace }}
 spec:
   url: https://www.ovh.com/auth/oauth2/token
@@ -14,7 +14,7 @@ spec:
   secrets:
     - name: account
       secretRef:
-        name: {{ .Values.serviceAccountSecretName }}
+        name: {{ .Values.serviceAccountSecretName | quote }}
   result:
     # The whole answer: a path to the token alone would be read as JSON and fail.
     jsonPath: "$"
@@ -22,12 +22,12 @@ spec:
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata:
-  name: {{ .Values.tokenSecretName }}
+  name: {{ .Values.tokenSecretName | quote }}
   namespace: {{ .Release.Namespace }}
 spec:
   refreshInterval: {{ .Values.refreshInterval | quote }}
   target:
-    name: {{ .Values.tokenSecretName }}
+    name: {{ .Values.tokenSecretName | quote }}
     creationPolicy: Owner
     template:
       data:
@@ -37,5 +37,5 @@ spec:
         generatorRef:
           apiVersion: generators.external-secrets.io/v1alpha1
           kind: Webhook
-          name: {{ .Values.tokenSecretName }}
+          name: {{ .Values.tokenSecretName | quote }}
 {{- end }}
