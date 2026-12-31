@@ -1,0 +1,57 @@
+{{- if include "ovhcloud-provider-kog.kindEnabled" (list . "PostgreSQLDatabase") -}}
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-postgresqldatabase
+  namespace: {{ .Release.Namespace }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-postgresqldatabase/postgresqldatabase.yaml
+  resourceGroup: {{ .Values.resourceGroup | quote }}
+  resource:
+    kind: PostgreSQLDatabase
+    # A database has a name and nothing else, and OVHcloud can't rename it: there is no update. The service is part of the path.
+    identifiers:
+      - name
+    additionalStatusFields:
+      - id
+    # The project belongs to the platform's settings: a person who creates a database can't choose another one.
+    configurationFields:
+      - fromOpenAPI: {name: projectId, in: path}
+        fromRestDefinition: {actions: ["*"]}
+    verbsDescription:
+      - action: findby
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
+        identifiersMatchPolicy: AND
+        # One large page, and an error when OVHcloud announces another one: see PostgreSQLService.
+        headers:
+          - {name: X-Pagination-Size, value: "100"}
+        pagination:
+          type: continuationToken
+          continuationToken:
+            request: {tokenIn: query, tokenPath: cursor}
+            response: {tokenIn: header, tokenPath: X-Pagination-Cursor-Next}
+            maxPages: 1
+        # Every service has a default database that OVHcloud made and that can't be deleted. It gets another name here, so that no object
+        # takes it over: that object could never be deleted.
+        responseTransform: &one
+          inline: '{id, name: (if .default == true then "(default database)" else .name end)}'
+      - action: create
+        method: POST
+        # Other v2 products answer 201 to a create and 202 to a delete; OVHcloud's document names only 200.
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
+        responseTransform: *one
+      - action: get
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}
+        fieldMapping: &id
+          - inPath: databaseId
+            inCustomResource: status.id
+        responseTransform: *one
+      - action: delete
+        method: DELETE
+        successCodes: [200, 202, 204]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}
+        fieldMapping: *id
+{{- end }}

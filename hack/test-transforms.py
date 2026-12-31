@@ -13,9 +13,24 @@ rds = {d["spec"]["resource"]["kind"]: {v["action"]: v for v in d["spec"]["resour
 bad = 0
 
 
+def run(kind, verb, way, given):
+    return subprocess.run(["jq", "-c", rds[kind][verb][way]["inline"]], input=json.dumps(given), capture_output=True, text=True)
+
+
+def refused(name, kind, verb, given, text):
+    """The program must stop with an error that says why: then nothing is sent."""
+    global bad
+    r = run(kind, verb, "requestTransform", given)
+    if r.returncode and text in r.stderr and not r.stdout:
+        print("ok:", name)
+    else:
+        bad = 1
+        print(f"::error::{name}\n  wanted an error with {text!r}\n  got    {r.stdout or r.stderr}")
+
+
 def check(name, kind, verb, way, given, want):
     global bad
-    r = subprocess.run(["jq", "-c", rds[kind][verb][way]["inline"]], input=json.dumps(given), capture_output=True, text=True)
+    r = run(kind, verb, way, given)
     got = json.loads(r.stdout) if r.returncode == 0 and r.stdout.count("\n") == 1 else (r.stderr or r.stdout)
     if got != want:
         bad = 1
@@ -67,6 +82,53 @@ check("with the autoscaler its nodes aren't compared", N, "get", "responseTransf
 check("nor sent", N, "update", "requestTransform", {"checksum": "y", "desiredNodes": 1, **on}, {"targetSpec": on})
 check("scaling a fixed pool", N, "update", "requestTransform", {"checksum": "y", "desiredNodes": 0},
       {"targetSpec": {"desiredNodes": 0}})
+
+S, D = "PostgreSQLService", "PostgreSQLDatabase"
+rule = {"cidr": "203.0.113.0/24", "description": "office"}
+want = {"description": "shop", "plan": "business", "flavor": "db1-7", "version": "16", "nodesCount": 2, "deletionProtected": False,
+        "storage": {"size": {"unit": "GB", "value": 160}}, "backup": {"regions": ["eu-west-gra"], "time": "03:00"},
+        "maintenanceWindow": {"startTimeUtc": "02:00"}, "network": {"authorizedIps": {"rules": [rule]}, "public": False}}
+door = lambda host, public: {"component": "POSTGRESQL", "domain": host, "port": 5432, "scheme": "postgresql", "public": public, "uri": "postgresql://" + host}
+service = {"id": "s1", "checksum": "z", "resourceStatus": "READY", "currentTasks": [],
+           "targetSpec": {**want, "prometheusEnabled": None, "advancedConfiguration": {},
+                          "network": {"authorizedIps": {"rules": [{**rule, "createdAt": "2025-01-15T10:00:00Z"}]}}},
+           "currentState": {**want, "region": "eu-west-gra", "status": "READY", "nodes": [], "storage": {**want["storage"], "type": "HIGH_SPEED"},
+                            "network": {"authorizedIps": {"rules": [rule]}, "networkId": None, "subnetId": None},
+                            "endpoints": [{**door("read.h", None), "component": "POSTGRESQL_READ"}, door("h", None)]}}
+read = {**want, "region": "eu-west-gra", "id": "s1", "checksum": "z", "resourceStatus": "READY", "host": "h", "port": 5432}
+check("a service reads like the object that asked for it", S, "get", "responseTransform", service, read)
+check("a service from the list reads the same", S, "findby", "responseTransform", service, read)
+now = service["currentState"]
+check("without a region in the answer, the one of the first node counts", S, "findby", "responseTransform",
+      {**service, "currentState": {**{k: v for k, v in now.items() if k != "region"}, "nodes": [{"location": {"region": "eu-west-gra"}}]}}, read)
+check("a service that has no state yet", S, "get", "responseTransform", {**service, "resourceStatus": "CREATING", "currentState": None},
+      {**{k: v for k, v in read.items() if k not in ("region", "host", "port")}, "resourceStatus": "CREATING"})
+check("what OVHcloud leaves out of targetSpec is taken from what runs now", S, "get", "responseTransform", {**service, "targetSpec": {"nodesCount": None}}, read)
+check("a refused change stays visible: what was asked for counts", S, "get", "responseTransform",
+      {**service, "targetSpec": {**service["targetSpec"], "nodesCount": 3}}, {**read, "nodesCount": 3})
+check("full versions and seconds read as the short ones", S, "get", "responseTransform",
+      {**service, "targetSpec": {**service["targetSpec"], "version": "16.4", "backup": {"regions": ["eu-west-gra"], "time": "03:00:00"},
+                                 "maintenanceWindow": {"startTimeUtc": "02:00:00"}}}, read)
+check("a public address stands beside the private one", S, "get", "responseTransform",
+      {**service, "targetSpec": {**want, "network": {**want["network"], "public": True}},
+       "currentState": {**now, "endpoints": [door("pub", True), door("priv", False)]}},
+      {**read, "network": {**want["network"], "public": True}, "host": "priv", "publicHost": "pub", "publicPort": 5432})
+check("a service that is being deleted doesn't match its name", S, "findby", "responseTransform", {**service, "resourceStatus": "DELETING"},
+      {**read, "resourceStatus": "DELETING", "description": "(being deleted)"})
+order = {**want, "region": "eu-west-gra"}
+check("create wraps the body of a service", S, "create", "requestTransform", order, {"targetSpec": order})
+check("a change of a service sends only what can change", S, "update", "requestTransform",
+      {**order, "network": {**want["network"], "networkId": "n", "subnetId": "s"}}, {"targetSpec": want})
+check("a setting that isn't in the object isn't sent", S, "update", "requestTransform",
+      {"description": "shop", "nodesCount": 0, "network": {"authorizedIps": {"rules": [rule]}}},
+      {"targetSpec": {"description": "shop", "nodesCount": 0, "network": {"authorizedIps": {"rules": [rule]}}}})
+for verb in ("create", "update"):
+    for name, network in (("an empty list", {"authorizedIps": {"rules": []}}), ("no list", {}), ("a null list", {"authorizedIps": {"rules": None}})):
+        refused(f"{verb}: {name} of address ranges would let everybody in", S, verb, {**order, "network": network}, "rules is empty")
+    refused(f"{verb}: a service without a name couldn't be found again", S, verb, {**order, "description": ""}, "description is empty")
+check("a database", D, "get", "responseTransform", {"id": "d1", "name": "app", "default": False, "checksum": "c"}, {"id": "d1", "name": "app"})
+check("the default database isn't taken over", D, "findby", "responseTransform", {"id": "d0", "name": "defaultdb", "default": True},
+      {"id": "d0", "name": "(default database)"})
 # jq on the command line can't show this one: oasgen-provider hands whole numbers over in a form its jq takes for null.
 for kind, verbs in rds.items():
     for verb, v in verbs.items():

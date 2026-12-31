@@ -1,0 +1,132 @@
+{{- if include "ovhcloud-provider-kog.kindEnabled" (list . "PostgreSQLService") -}}
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-postgresqlservice
+  namespace: {{ .Release.Namespace }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-postgresqlservice/postgresqlservice.yaml
+  resourceGroup: {{ .Values.resourceGroup | quote }}
+  resource:
+    kind: PostgreSQLService
+    # OVHcloud calls the name of a service its description, and allows it twice. Together with the region it finds the service of a
+    # resource that has no id yet.
+    identifiers:
+      - description
+      - region
+    additionalStatusFields:
+      - id
+      - checksum
+      - resourceStatus
+      - host
+      - port
+      - publicHost
+      - publicPort
+    # What an update can't change isn't compared. OVHcloud refuses such a change, so it would fail forever.
+    compareScope: updatable
+    # The project belongs to the platform's settings: a person who creates a service can't choose another one.
+    configurationFields:
+      - fromOpenAPI: {name: projectId, in: path}
+        fromRestDefinition: {actions: ["*"]}
+    verbsDescription:
+      - action: findby
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql
+        identifiersMatchPolicy: AND
+        # OVHcloud wants the cursor of the next page in a request header, which oasgen-provider can't send yet. So ask for one
+        # large page, and stop with an error when OVHcloud announces another one: something not found in half a list must never
+        # be created again. "cursor" is never sent, because the walk ends after the first page.
+        headers:
+          - {name: X-Pagination-Size, value: "100"}
+        pagination:
+          type: continuationToken
+          continuationToken:
+            request: {tokenIn: query, tokenPath: cursor}
+            response: {tokenIn: header, tokenPath: X-Pagination-Cursor-Next}
+            maxPages: 1
+        # Runs on each object of the list, not on the list.
+        # What was asked for (targetSpec) counts, and what runs now fills the gaps. OVHcloud never repeats the region in targetSpec, and
+        # its own example leaves it out of currentState too: then the one of the first node counts.
+        # One that is being deleted gets another name here, so that a new object with the same name doesn't take it over.
+        responseTransform: &one
+          inline: |
+            def known: walk(if type == "object" then with_entries(select(.value != null and .value != {})) else . end);
+            def clock: if type == "string" then .[0:5] else . end;
+            def flat: . as $r
+              | ($r.currentState // {}) as $now
+              | ([$now.endpoints // [] | .[] | select(.component == "POSTGRESQL")]) as $doors
+              | ([$doors[] | select(.public != true)] | first) as $in
+              | ([$doors[] | select(.public == true)] | first) as $out
+              | {deletionProtected: false, network: {public: false}}
+                * ($now | {description, plan, flavor, version, nodesCount, deletionProtected, storage: {size: .storage.size},
+                           backup: {time: .backup.time, regions: .backup.regions}, maintenanceWindow: {startTimeUtc: .maintenanceWindow.startTimeUtc},
+                           network: {authorizedIps: .network.authorizedIps, public: .network.public, networkId: .network.networkId, subnetId: .network.subnetId}} | known)
+                * ($r.targetSpec // {} | known)
+              + {region: ($now.region // ([$now.nodes // [] | .[] | .location.region | strings] | first)),
+                 id: $r.id, checksum: $r.checksum, resourceStatus: $r.resourceStatus,
+                 host: $in.domain, port: $in.port, publicHost: $out.domain, publicPort: $out.port}
+              | .version |= (if type == "string" then split(".")[0] else . end)
+              | .backup.time |= clock
+              | .maintenanceWindow.startTimeUtc |= clock
+              | .network.authorizedIps.rules |= (if type == "array" then map({cidr, description}) else . end)
+              | known
+              | if .resourceStatus == "DELETING" then .description = "(being deleted)" else . end;
+            flat
+      # Ready only when OVHcloud says READY: nobody can use it before. The handle is recorded and polled later, so a restart
+      # doesn't create it twice.
+      # An empty list of address ranges lets everybody in at OVHcloud, so it's refused before anything is sent.
+      - action: create
+        method: POST
+        # Other v2 products answer 201 to a create and 202 to a change and a delete; OVHcloud's document names only 200.
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql
+        requestTransform:
+          inline: |
+            if (.network.authorizedIps.rules // [] | length) == 0 then error("network.authorizedIps.rules is empty, which would let everybody connect. Enter at least one address range")
+            elif (.description // "") == "" then error("description is empty. Enter a name for the service")
+            else {targetSpec: .} end
+        async:
+          operationRef: {in: body, path: id}
+          poll:
+            method: GET
+            path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}
+            handleParam: serviceId
+            statusPath: resourceStatus
+            successValues: [READY]
+            failureValues: [ERROR]
+            intervalSeconds: 20
+            maxAttempts: 180
+          mode: requeue
+        responseTransform: *one
+      - action: get
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}
+        fieldMapping: &id
+          - inPath: serviceId
+            inCustomResource: status.id
+        responseTransform: *one
+      # No checksum: OVHcloud then takes the change as it is, and what the object says wins at the next pass anyway.
+      # PATCH leaves alone what it doesn't name, for example the advanced configuration made in OVHcloud's console.
+      - action: update
+        method: PATCH
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}
+        fieldMapping:
+          - inPath: serviceId
+            inCustomResource: status.id
+        requestTransform:
+          inline: |
+            def pick(ks): . as $o | reduce ks[] as $k ({}; if $o | has($k) then .[$k] = $o[$k] else . end);
+            if (.network.authorizedIps.rules // [] | length) == 0 then error("network.authorizedIps.rules is empty, which would let everybody connect. Enter at least one address range")
+            elif (.description // "") == "" then error("description is empty. Enter a name for the service")
+            else (.network | pick(["authorizedIps", "public"])) as $n
+              | {targetSpec: (pick(["description", "plan", "flavor", "version", "nodesCount", "storage", "backup", "maintenanceWindow", "deletionProtected"]) + {network: $n})}
+            end
+        responseTransform: *one
+      # Without deleteBackups: OVHcloud then keeps the backups until they expire.
+      - action: delete
+        method: DELETE
+        successCodes: [200, 202, 204]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}
+        fieldMapping: *id
+{{- end }}

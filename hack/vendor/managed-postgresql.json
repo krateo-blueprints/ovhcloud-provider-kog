@@ -1,0 +1,3072 @@
+{
+ "paths": {
+  "/publicCloud/project/{projectId}/managedDatabase/postgresql": {
+   "get": {
+    "description": "Returns the PostgreSQL services of the project.",
+    "operationId": "getAllPostgresqlServices",
+    "parameters": [
+     {
+      "description": "Pagination cursor",
+      "in": "header",
+      "name": "X-Pagination-Cursor",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Pagination size",
+      "in": "header",
+      "name": "X-Pagination-Size",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Regions of the services to return. When omitted, every service is returned.",
+      "in": "query",
+      "name": "region",
+      "schema": {
+       "items": {
+        "$ref": "#/components/schemas/common.RegionEnum"
+       },
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/publicCloud.database.Service"
+         },
+         "type": "array"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "List PostgreSQL services",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@10"
+     ]
+    ],
+    "x-expanded-response": "PublicCloudDatabaseService",
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "post": {
+    "description": "Creates a PostgreSQL service from a plan, a flavor and an engine version. Creation is asynchronous: follow resourceStatus until READY. Set forkSourceServiceId to create it from a backup of another service.",
+    "operationId": "createPostgresqlService",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "Create a PostgreSQL 16 essential service": {
+         "summary": "Minimal creation request for a single-node PostgreSQL service.",
+         "value": {
+          "targetSpec": {
+           "flavor": "db1-7",
+           "nodesCount": 1,
+           "plan": "essential",
+           "region": "eu-west-gra",
+           "version": "16"
+          }
+         }
+        },
+        "Fork from an existing service": {
+         "summary": "Create a new PostgreSQL service from the latest backup of another service.",
+         "value": {
+          "targetSpec": {
+           "flavor": "db1-7",
+           "forkSourceServiceId": "3a52e69b-e30d-4b78-a04f-7c3c1d2e5f9a",
+           "nodesCount": 1,
+           "plan": "essential",
+           "region": "eu-west-gra",
+           "version": "16"
+          }
+         }
+        }
+       },
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.database.ServiceCreation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Service"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Create a PostgreSQL service",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.database.ServiceCreation\nresult = client.post(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql\",\n\ttargetSpec = None, # Desired configuration of the new service (type: publicCloud.database.ServiceCreationTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.database.ServiceCreation\n$result = $ovh->post(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql\", array(\n\ttargetSpec => null, // Desired configuration of the new service (type: publicCloud.database.ServiceCreationTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@30"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/create",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}": {
+   "delete": {
+    "description": "Deletes the service. A service with deletion protection enabled cannot be deleted.\nBy default, the service's backups are kept, and a last backup is taken once the service is stopped. They stay listed and can be forked until they expire, at the end of the retention configured when the service was deleted. They are billed until they expire, then deleted.\nSet `deleteBackups` to true to delete them with the service.",
+    "operationId": "deletePostgresqlService",
+    "parameters": [
+     {
+      "description": "Whether to also delete the service's backups. Defaults to false.",
+      "in": "query",
+      "name": "deleteBackups",
+      "schema": {
+       "type": "boolean"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Service"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Delete a PostgreSQL service",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.delete(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->delete(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@40"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/delete",
+      "required": true
+     }
+    ]
+   },
+   "get": {
+    "description": "Returns the target specification of the service, its current state and its running tasks.",
+    "operationId": "getPostgresqlService",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "examples": {
+         "Ready PostgreSQL service": {
+          "summary": "A PostgreSQL service in READY state with one node.",
+          "value": {
+           "checksum": "abc123",
+           "createdAt": "2025-01-15T10:00:00Z",
+           "currentState": {
+            "backup": {
+             "regions": [
+              "eu-west-gra"
+             ],
+             "time": "03:00"
+            },
+            "capabilities": {},
+            "deletionProtected": false,
+            "description": null,
+            "endpoints": [
+             {
+              "component": "POSTGRESQL",
+              "domain": "postgresql-3a52e69b.database.cloud.ovh.net",
+              "path": null,
+              "port": 5432,
+              "scheme": "postgresql",
+              "ssl": true,
+              "sslMode": "REQUIRE",
+              "uri": "postgresql://postgresql-3a52e69b.database.cloud.ovh.net:5432/defaultdb?sslmode=require"
+             }
+            ],
+            "engine": "POSTGRESQL",
+            "flavor": "db1-15",
+            "maintenanceWindow": {
+             "startTimeUtc": "02:00"
+            },
+            "network": {
+             "authorizedIps": {
+              "rules": []
+             },
+             "networkId": null,
+             "subnetId": null
+            },
+            "nodes": [
+             {
+              "createdAt": "2025-01-15T10:00:00Z",
+              "flavor": "db1-15",
+              "id": "7c1d3e2f-4a5b-6c7d-8e9f-0a1b2c3d4e5f",
+              "location": {
+               "region": "eu-west-gra"
+              },
+              "name": "postgresql-3a52e69b-001",
+              "port": 5432,
+              "role": "PRIMARY",
+              "status": "READY"
+             },
+             {
+              "createdAt": "2025-01-15T10:00:00Z",
+              "flavor": "db1-15",
+              "id": "7c1d3e2f-4a5b-6c7d-8e9f-0a1b2c3d4e52",
+              "location": {
+               "region": "eu-west-gra"
+              },
+              "name": "postgresql-3a52e69b-002",
+              "port": 5432,
+              "role": "SECONDARY",
+              "status": "READY"
+             }
+            ],
+            "nodesCount": 2,
+            "plan": "business",
+            "prometheusEnabled": null,
+            "status": "READY",
+            "storage": {
+             "size": {
+              "unit": "GB",
+              "value": 160
+             },
+             "type": "HIGH_SPEED"
+            },
+            "version": "16"
+           },
+           "currentTasks": [],
+           "id": "3a52e69b-e30d-4b78-a04f-7c3c1d2e5f9a",
+           "resourceStatus": "READY",
+           "targetSpec": {
+            "backup": {
+             "regions": [
+              "eu-west-gra"
+             ],
+             "time": "03:00"
+            },
+            "deletionProtected": false,
+            "description": null,
+            "flavor": "db1-15",
+            "maintenanceWindow": {
+             "startTimeUtc": "02:00"
+            },
+            "network": {
+             "authorizedIps": {
+              "rules": []
+             }
+            },
+            "nodesCount": 2,
+            "plan": "business",
+            "prometheusEnabled": null,
+            "storage": {
+             "size": {
+              "unit": "GB",
+              "value": 160
+             }
+            },
+            "version": "16"
+           },
+           "updatedAt": "2025-01-15T10:15:00Z"
+          }
+         }
+        },
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Service"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Get a PostgreSQL service",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@20"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "patch": {
+    "description": "Partially updates the target specification of the service, for example its plan, flavor, version or number of nodes. Omitted fields keep their current value. A new target specification is accepted only in READY status.",
+    "operationId": "updatePostgresqlService",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "Publish on a public address": {
+         "summary": "Publish a PostgreSQL service on a public address.",
+         "value": {
+          "targetSpec": {
+           "network": {
+            "public": true
+           }
+          }
+         }
+        },
+        "Upgrade to business plan": {
+         "summary": "Upgrade a PostgreSQL service to the business plan.",
+         "value": {
+          "targetSpec": {
+           "flavor": "db1-15",
+           "plan": "business",
+           "storage": {
+            "size": {
+             "unit": "GB",
+             "value": 160
+            }
+           },
+           "version": "16"
+          }
+         }
+        }
+       },
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.database.ServiceUpdate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Service"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Partially update a PostgreSQL service",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.database.ServiceUpdate\nresult = client.patch(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\",\n\ttargetSpec = None, # Desired configuration of the service (type: publicCloud.database.ServiceUpdateTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.database.ServiceUpdate\n$result = $ovh->patch(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\", array(\n\ttargetSpec => null, // Desired configuration of the service (type: publicCloud.database.ServiceUpdateTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@55"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/edit",
+      "required": true
+     }
+    ]
+   },
+   "put": {
+    "description": "Updates the target specification of the service, for example its plan, flavor, version or number of nodes. Every field is required: the request describes the whole configuration. A new target specification is accepted only in READY status.",
+    "operationId": "editPostgresqlService",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "examples": {
+        "Replace the whole configuration": {
+         "summary": "Every targetSpec field is sent, including the ones left unchanged: the body describes the whole desired configuration of the PostgreSQL service.",
+         "value": {
+          "targetSpec": {
+           "advancedConfiguration": {},
+           "backup": {
+            "regions": [
+             "eu-west-gra"
+            ],
+            "time": "03:00"
+           },
+           "deletionProtected": false,
+           "description": null,
+           "flavor": "db1-15",
+           "maintenanceWindow": {
+            "startTimeUtc": "02:00"
+           },
+           "network": {
+            "authorizedIps": {
+             "rules": []
+            }
+           },
+           "nodesCount": 2,
+           "plan": "business",
+           "prometheusEnabled": null,
+           "storage": {
+            "size": {
+             "unit": "GB",
+             "value": 160
+            }
+           },
+           "version": "16"
+          }
+         }
+        }
+       },
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.database.ServiceReplace"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Service"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Update a PostgreSQL service",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.database.ServiceReplace\nresult = client.put(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\",\n\ttargetSpec = None, # Desired configuration of the service (type: publicCloud.database.ServiceReplaceTargetSpec)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.database.ServiceReplace\n$result = $ovh->put(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}\", array(\n\ttargetSpec => null, // Desired configuration of the service (type: publicCloud.database.ServiceReplaceTargetSpec)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL@@@50"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/edit",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database": {
+   "get": {
+    "description": "Returns the databases of the service, including the engine default database.",
+    "operationId": "getAllPostgresqlDatabases",
+    "parameters": [
+     {
+      "description": "Pagination cursor",
+      "in": "header",
+      "name": "X-Pagination-Cursor",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Pagination size",
+      "in": "header",
+      "name": "X-Pagination-Size",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/publicCloud.database.Database"
+         },
+         "type": "array"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "List databases",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL",
+      "Databases@@@10"
+     ]
+    ],
+    "x-expanded-response": "PublicCloudDatabaseDatabase",
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/database/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   },
+   "post": {
+    "description": "Creates a database with the given name.",
+    "operationId": "createPostgresqlDatabase",
+    "parameters": [
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/publicCloud.database.DatabaseCreation"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Database"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Create a database",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\n# Request body type: publicCloud.database.DatabaseCreation\nresult = client.post(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database\",\n\tname = None, # Name of the database to create (type: string)\n)\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n// Request body type: publicCloud.database.DatabaseCreation\n$result = $ovh->post(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database\", array(\n\tname => null, // Name of the database to create (type: string)\n));\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL",
+      "Databases@@@35"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/database/create",
+      "required": true
+     }
+    ]
+   }
+  },
+  "/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}": {
+   "delete": {
+    "description": "Permanently deletes the database. The engine default database cannot be deleted.",
+    "operationId": "deletePostgresqlDatabase",
+    "parameters": [
+     {
+      "description": "Database ID",
+      "in": "path",
+      "name": "databaseId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Database"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Delete a database",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.delete(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->delete(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL",
+      "Databases@@@40"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/database/delete",
+      "required": true
+     }
+    ]
+   },
+   "get": {
+    "description": "Returns the database name and whether it is the engine default database.",
+    "operationId": "getPostgresqlDatabase",
+    "parameters": [
+     {
+      "description": "Database ID",
+      "in": "path",
+      "name": "databaseId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Project ID",
+      "in": "path",
+      "name": "projectId",
+      "required": true,
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "description": "Service ID",
+      "in": "path",
+      "name": "serviceId",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/publicCloud.database.Database"
+        }
+       }
+      },
+      "description": "successful operation"
+     }
+    },
+    "summary": "Get a database",
+    "tags": [
+     "Managed Databases",
+     "PostgreSQL"
+    ],
+    "x-badges": [
+     {
+      "color": "green",
+      "label": "Stable production version"
+     }
+    ],
+    "x-code-samples": [
+     {
+      "label": "Python",
+      "lang": "python",
+      "source": "'''\nFirst, install the latest release of Python wrapper: $ pip install ovh\n'''\nimport json\nimport ovh\n\n# Instantiate an OVH Client.\n# You can generate new credentials with full access to your account on\n# the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\nclient = ovh.Client(\n\tendpoint='ovh-eu',               # Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n\tapplication_key='xxxxxxxxxx',    # Application Key\n\tapplication_secret='xxxxxxxxxx', # Application Secret\n\tconsumer_key='xxxxxxxxxx',       # Consumer Key\n)\n\nresult = client.get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}\")\n\n# Pretty print\nprint(json.dumps(result, indent=4))"
+     },
+     {
+      "label": "PHP",
+      "lang": "php",
+      "source": "<?php\n/**\n * First, download the latest release of PHP wrapper on github\n * And include this script into the folder with extracted files\n */\nrequire __DIR__ . '/vendor/autoload.php';\nuse \\Ovh\\Api;\n\n/**\n * Instantiate an OVH Client.\n * You can generate new credentials with full access to your account on\n * the token creation page (https://api.ovh.com/createToken/index.cgi?GET=/*&PUT=/*&POST=/*&DELETE=/*)\n */\n$ovh = new Api('xxxxxxxxxx',  // Application Key\n               'xxxxxxxxxx',  // Application Secret\n               'ovh-eu',      // Endpoint of API OVH (List of available endpoints: https://github.com/ovh/python-ovh#2-configure-your-application)\n               'xxxxxxxxxx'); // Consumer Key\n\n$result = $ovh->get(\"/v2/publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}\");\n\nprint_r($result);\n?>"
+     }
+    ],
+    "x-developer-hub-navigation": [
+     [
+      "Public Cloud",
+      "Databases",
+      "PostgreSQL",
+      "Databases@@@30"
+     ]
+    ],
+    "x-iam-actions": [
+     {
+      "name": "publicCloudProject:apiovh:database/postgresql/database/get",
+      "required": true
+     }
+    ],
+    "x-response-identifier": "id"
+   }
+  }
+ },
+ "schemas": {
+  "common.CurrentTask": {
+   "description": "Asynchronous operation currently running",
+   "properties": {
+    "errors": {
+     "description": "Errors that occurred on the task",
+     "items": {
+      "$ref": "#/components/schemas/common.TaskError"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "id": {
+     "description": "Identifier of the current task",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "link": {
+     "description": "Link to the task details",
+     "readOnly": true,
+     "type": "string"
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.CurrentTaskStatusEnum"
+      }
+     ],
+     "description": "Current global status of the current task",
+     "nullable": true,
+     "readOnly": true
+    },
+    "type": {
+     "description": "Type of the current task",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "common.CurrentTaskStatusEnum": {
+   "description": "Current status of a task. A task in ERROR cannot be retried without your inputs. PENDING tasks will be executed as soon as possible. A RUNNING task is currently executing your original request. SCHEDULED is used for tasks that will be executed in the future.",
+   "enum": [
+    "ERROR",
+    "PENDING",
+    "RUNNING",
+    "SCHEDULED",
+    "WAITING_USER_INPUT"
+   ],
+   "type": "string"
+  },
+  "common.RegionEnum": {
+   "description": "OVHcloud region identifier",
+   "enum": [
+    "af-north-lz-rba",
+    "ap-south-mum",
+    "ap-southeast-sgp",
+    "ap-southeast-syd",
+    "ca-east-bhs",
+    "ca-east-tor",
+    "eu-central-lz-buh",
+    "eu-central-lz-prg",
+    "eu-central-lz-sof",
+    "eu-central-waw",
+    "eu-north-lz-cph",
+    "eu-north-lz-hel",
+    "eu-north-lz-osl",
+    "eu-north-lz-sto",
+    "eu-south-lz-lis",
+    "eu-south-lz-mad",
+    "eu-south-lz-mil",
+    "eu-south-mil",
+    "eu-west-eri",
+    "eu-west-gra",
+    "eu-west-gra-snc",
+    "eu-west-lim",
+    "eu-west-lz-ams",
+    "eu-west-lz-bru",
+    "eu-west-lz-dln",
+    "eu-west-lz-lux",
+    "eu-west-lz-mnc",
+    "eu-west-lz-mrs",
+    "eu-west-lz-vie",
+    "eu-west-lz-zrh",
+    "eu-west-par",
+    "eu-west-rbx",
+    "eu-west-rbx-snc",
+    "eu-west-sbg",
+    "eu-west-sbg-snc",
+    "us-central-lz-slc",
+    "us-central-lz-stl",
+    "us-east-lz-atl",
+    "us-east-lz-bos",
+    "us-east-lz-chi",
+    "us-east-lz-dal",
+    "us-east-lz-mia",
+    "us-east-lz-nyc",
+    "us-east-vin",
+    "us-west-hil",
+    "us-west-lz-den",
+    "us-west-lz-lax",
+    "us-west-lz-pao",
+    "us-west-lz-phx",
+    "us-west-lz-sea"
+   ],
+   "type": "string"
+  },
+  "common.ResourceStatusEnum": {
+   "description": "Current status of a resource",
+   "enum": [
+    "CREATING",
+    "CREATION_PLANNED",
+    "DELETING",
+    "ERROR",
+    "OUT_OF_SYNC",
+    "READY",
+    "SUSPENDED",
+    "UNKNOWN",
+    "UPDATING"
+   ],
+   "type": "string"
+  },
+  "common.TaskError": {
+   "description": "Errors that occurred on the task",
+   "properties": {
+    "message": {
+     "description": "Error description",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "ipBlock": {
+   "description": "IP (v4 or v6) CIDR notation (e.g., 192.0.2.0/24)",
+   "example": "192.0.2.0/24",
+   "format": "ip-block",
+   "type": "string"
+  },
+  "publicCloud.common.Location": {
+   "description": "Resource location",
+   "properties": {
+    "availabilityZone": {
+     "description": "Availability zone within the region",
+     "nullable": true,
+     "type": "string"
+    },
+    "region": {
+     "description": "Region code",
+     "type": "string"
+    }
+   },
+   "required": [
+    "region"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.AuthorizedIps": {
+   "description": "IP authorization configuration of a managed database service. When at least one rule is defined, only traffic from matching CIDR ranges is allowed.",
+   "properties": {
+    "rules": {
+     "description": "Authorization entries. An empty list removes all restrictions, allowing access from any IP.",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.AuthorizedIpsRule"
+     },
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.AuthorizedIpsReplace": {
+   "description": "IP authorization configuration of a managed database service, given in full. When at least one rule is defined, only traffic from matching CIDR ranges is allowed.",
+   "properties": {
+    "rules": {
+     "description": "Authorization entries. An empty list removes all restrictions, allowing access from any IP.",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.AuthorizedIpsRuleReplace"
+     },
+     "type": "array"
+    }
+   },
+   "required": [
+    "rules"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.AuthorizedIpsRule": {
+   "description": "An authorization entry granting a CIDR range access to a managed database service",
+   "properties": {
+    "cidr": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ipBlock"
+      }
+     ],
+     "description": "CIDR range allowed to connect to the service, for example 203.0.113.0/24. Use 0.0.0.0/0 to allow all IPs."
+    },
+    "createdAt": {
+     "description": "Date at which this rule was created",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "description": {
+     "description": "Human-readable label for this rule",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "required": [
+    "cidr"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.AuthorizedIpsRuleReplace": {
+   "description": "An authorization entry granting a CIDR range access to a managed database service",
+   "properties": {
+    "cidr": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/ipBlock"
+      }
+     ],
+     "description": "CIDR range allowed to connect to the service, for example 203.0.113.0/24. Use 0.0.0.0/0 to allow all IPs."
+    },
+    "description": {
+     "description": "Human-readable label for this rule. Null for a rule without a label.",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "required": [
+    "cidr",
+    "description"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.BackupCurrentState": {
+   "description": "Current backup configuration of a managed database service",
+   "properties": {
+    "pitr": {
+     "description": "Date until which point-in-time recovery is available for this service",
+     "format": "date-time",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "regions": {
+     "description": "Regions where backups of this service are stored",
+     "items": {
+      "$ref": "#/components/schemas/common.RegionEnum"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "retentionDays": {
+     "description": "Number of days backups are retained for this service",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "time": {
+     "description": "Time of day at which automatic backups are scheduled, in HH:MM UTC format",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.BackupReplaceSpec": {
+   "description": "Backup configuration for a managed database service, given in full",
+   "properties": {
+    "regions": {
+     "description": "Regions where backups should be stored. Supported values depend on the engine and plan. Null for engines that do not support cross-region backups.",
+     "items": {
+      "$ref": "#/components/schemas/common.RegionEnum"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "time": {
+     "description": "Preferred time of day for automatic backups, in HH:MM UTC format",
+     "type": "string"
+    }
+   },
+   "required": [
+    "regions",
+    "time"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.BackupSpec": {
+   "description": "Backup configuration for a managed database service",
+   "properties": {
+    "regions": {
+     "description": "Regions where backups should be stored. Supported values depend on the engine and plan.",
+     "items": {
+      "$ref": "#/components/schemas/common.RegionEnum"
+     },
+     "nullable": true,
+     "type": "array"
+    },
+    "time": {
+     "description": "Preferred time of day for automatic backups, in HH:MM UTC format",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.Database": {
+   "description": "A logical database on a managed database service",
+   "properties": {
+    "checksum": {
+     "description": "Hash of the resource used for concurrency control",
+     "readOnly": true,
+     "type": "string"
+    },
+    "createdAt": {
+     "description": "Date at which the resource was created",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "default": {
+     "description": "Whether this is the engine default database created automatically at provisioning time",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "id": {
+     "description": "Unique identifier of the database",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "name": {
+     "description": "Name of the database",
+     "readOnly": true,
+     "type": "string"
+    },
+    "updatedAt": {
+     "description": "Date of the last update to the resource",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.DatabaseCreation": {
+   "description": "Input parameters for creating a logical database on a managed database service",
+   "properties": {
+    "name": {
+     "description": "Name of the database to create",
+     "type": "string"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.Endpoint": {
+   "description": "Connection endpoint exposed by a managed database service",
+   "properties": {
+    "component": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.EndpointComponentEnum"
+      }
+     ],
+     "description": "Component accessible through this endpoint",
+     "readOnly": true
+    },
+    "domain": {
+     "description": "Fully qualified domain name of the endpoint",
+     "readOnly": true,
+     "type": "string"
+    },
+    "path": {
+     "description": "URL path appended to the domain when applicable",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "port": {
+     "description": "TCP port of the endpoint",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "public": {
+     "description": "True on the endpoints that use the public domain name of the service, false on the private ones. Null for an engine or a service that does not support public exposure.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "scheme": {
+     "description": "URI scheme of the endpoint, for example kafka, postgresql, https",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "ssl": {
+     "description": "Whether TLS is enabled on this endpoint",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "sslMode": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.SSLModeEnum"
+      }
+     ],
+     "description": "TLS verification mode of the endpoint",
+     "nullable": true,
+     "readOnly": true
+    },
+    "uri": {
+     "description": "Full connection URI combining scheme, domain, port, and path",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.EndpointComponentEnum": {
+   "description": "Component exposed by a connection endpoint of a managed database service. `CLICKHOUSE_HTTPS` and `CLICKHOUSE_MYSQL`: access through the HTTPS and MySQL protocols. `KAFKA_SASL`: broker access with SASL authentication. `MONGODB_ANALYTICS` and `MONGODB_SRV_ANALYTICS`: access to the analytics nodes. `MONGODB_SRV`: access through a DNS seed list. `MYSQL_READ` and `POSTGRESQL_READ`: read-only access through the replicas.",
+   "enum": [
+    "CLICKHOUSE",
+    "CLICKHOUSE_HTTPS",
+    "CLICKHOUSE_MYSQL",
+    "GRAFANA",
+    "KAFKA",
+    "KAFKA_CONNECT",
+    "KAFKA_REST",
+    "KAFKA_SASL",
+    "KAFKA_SCHEMA_REGISTRY",
+    "MONGODB",
+    "MONGODB_ANALYTICS",
+    "MONGODB_SRV",
+    "MONGODB_SRV_ANALYTICS",
+    "MYSQL",
+    "MYSQL_READ",
+    "OPENSEARCH",
+    "OPENSEARCH_DASHBOARDS",
+    "POSTGRESQL",
+    "POSTGRESQL_READ",
+    "VALKEY"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.EngineEnum": {
+   "description": "Database engine type of the managed database service",
+   "enum": [
+    "CLICKHOUSE",
+    "GRAFANA",
+    "KAFKA",
+    "KAFKA_CONNECT",
+    "KAFKA_MIRROR_MAKER",
+    "MONGODB",
+    "MYSQL",
+    "OPENSEARCH",
+    "POSTGRESQL",
+    "VALKEY"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.IntegrationTypeEnum": {
+   "description": "Type of integration between two managed database services",
+   "enum": [
+    "GRAFANA_DASHBOARD",
+    "GRAFANA_DATASOURCE",
+    "KAFKA_CONNECT",
+    "KAFKA_LOGS",
+    "KAFKA_MIRROR_MAKER",
+    "OPENSEARCH_LOGS",
+    "POSTGRESQL_METRICS",
+    "PROMETHEUS",
+    "RSYSLOG"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.MaintenanceCurrentState": {
+   "description": "Current maintenance window configuration of a managed database service",
+   "properties": {
+    "startTimeUtc": {
+     "description": "Preferred start time for maintenance windows, in HH:MM UTC format",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.MaintenanceReplaceSpec": {
+   "description": "Desired maintenance window configuration for a managed database service, given in full",
+   "properties": {
+    "startTimeUtc": {
+     "description": "Preferred start time for maintenance windows, in HH:MM UTC format",
+     "type": "string"
+    }
+   },
+   "required": [
+    "startTimeUtc"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.MaintenanceSpec": {
+   "description": "Desired maintenance window configuration for a managed database service",
+   "properties": {
+    "startTimeUtc": {
+     "description": "Preferred start time for maintenance windows, in HH:MM UTC format",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.NetworkCurrentState": {
+   "description": "Current network configuration of a managed database service",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.AuthorizedIps"
+      }
+     ],
+     "description": "Current IP authorization configuration of the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "networkId": {
+     "description": "Private network identifier this service is attached to",
+     "format": "uuid",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "networkRegion": {
+     "description": "OpenStack region of the service's network, for example `GRA11`. A service on a private network runs in the region of that network.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "public": {
+     "description": "True while the service is published on a public address, false while it is not. Null for an engine or a service that does not support public exposure.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "subnetId": {
+     "description": "Subnet identifier within the private network",
+     "format": "uuid",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.NetworkReplaceSpec": {
+   "description": "Replaceable network configuration for a managed database service. Network and subnet identifiers are immutable after creation. Public exposure is not part of it: a replacement keeps it as it is, and a partial update changes it.",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.AuthorizedIpsReplace"
+      }
+     ],
+     "description": "IP authorization configuration to apply to the service"
+    }
+   },
+   "required": [
+    "authorizedIps"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.NetworkSpec": {
+   "description": "Network configuration for a managed database service",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.AuthorizedIps"
+      }
+     ],
+     "description": "IP authorization configuration to apply to the service",
+     "nullable": true
+    },
+    "networkId": {
+     "description": "Private network identifier to attach the service to. Immutable after creation.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    },
+    "public": {
+     "description": "Set to true to publish the service on a public address once it is created: a public IP address in front of the service, and a public domain name with TLS. The authorized IPs apply to the public address as they do to the private one. Null or absent keeps the service private. Engines and services that do not support public exposure ignore this field.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "subnetId": {
+     "description": "Subnet identifier within the private network. Immutable after creation.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.NetworkUpdateSpec": {
+   "description": "Updatable network configuration for a managed database service. Network and subnet identifiers are immutable after creation.",
+   "properties": {
+    "authorizedIps": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.AuthorizedIps"
+      }
+     ],
+     "description": "IP authorization configuration to apply to the service",
+     "nullable": true
+    },
+    "public": {
+     "description": "Set to true to publish the service on a public address: a public IP address in front of the service, and a public domain name with TLS. Set to false to take it off that address. The authorized IPs apply to the public address as they do to the private one. Null or absent keeps the current exposure. Engines and services that do not support public exposure ignore this field.",
+     "nullable": true,
+     "type": "boolean"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.Node": {
+   "description": "A cluster node belonging to a managed database service",
+   "properties": {
+    "createdAt": {
+     "description": "Date at which the node was created",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "flavor": {
+     "description": "Compute flavor of the node",
+     "readOnly": true,
+     "type": "string"
+    },
+    "id": {
+     "description": "Unique identifier of the node",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "location": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.common.Location"
+      }
+     ],
+     "description": "Location of this node",
+     "readOnly": true
+    },
+    "name": {
+     "description": "Name of the node",
+     "readOnly": true,
+     "type": "string"
+    },
+    "port": {
+     "description": "TCP port on which the node listens",
+     "readOnly": true,
+     "type": "integer"
+    },
+    "role": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NodeRoleEnum"
+      }
+     ],
+     "description": "Role of this node within the cluster",
+     "nullable": true,
+     "readOnly": true
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.ResourceStatusEnum"
+      }
+     ],
+     "description": "Current readiness status of the node",
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.NodeRoleEnum": {
+   "description": "Role of a node within a managed database service cluster",
+   "enum": [
+    "ANALYTICS",
+    "PRIMARY",
+    "SECONDARY",
+    "STANDBY"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.SSLModeEnum": {
+   "description": "SSL mode of the connection pool of the managed database and analytics service",
+   "enum": [
+    "REQUIRE"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.Service": {
+   "description": "A managed database service",
+   "properties": {
+    "checksum": {
+     "description": "Hash of the resource used for concurrency control",
+     "readOnly": true,
+     "type": "string"
+    },
+    "createdAt": {
+     "description": "Date at which the service was created",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    },
+    "currentState": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceCurrentState"
+      }
+     ],
+     "description": "Current configuration deployed on the service",
+     "readOnly": true
+    },
+    "currentTasks": {
+     "description": "Asynchronous operations currently running on the service",
+     "items": {
+      "$ref": "#/components/schemas/common.CurrentTask"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "id": {
+     "description": "Unique identifier of the service",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "resourceStatus": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.ResourceStatusEnum"
+      }
+     ],
+     "description": "Readiness status of the service. A new target specification is accepted only in READY status.",
+     "readOnly": true
+    },
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceTargetSpec"
+      }
+     ],
+     "description": "Last requested target specification for the service",
+     "readOnly": true
+    },
+    "updatedAt": {
+     "description": "Date of the last update to the service",
+     "format": "date-time",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.ServiceCreation": {
+   "description": "Input parameters for creating a managed database service",
+   "properties": {
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceCreationTargetSpec"
+      }
+     ],
+     "description": "Desired configuration of the new service"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.ServiceCreationTargetSpec": {
+   "description": "Desired state of a managed database service at creation time. Extends the update target specification with immutable creation-time fields.",
+   "properties": {
+    "backup": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.BackupSpec"
+      }
+     ],
+     "description": "Backup configuration for the new service",
+     "nullable": true
+    },
+    "deletionProtected": {
+     "description": "Whether to protect this service from accidental deletion. Defaults to false.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Human-readable description of the service",
+     "nullable": true,
+     "type": "string"
+    },
+    "flavor": {
+     "description": "Compute flavor for the nodes of the cluster. All the nodes of a cluster share the same flavor. Available flavors can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    },
+    "forkSourceBackupId": {
+     "description": "Identifier of the backup to restore from when forking. Mutually exclusive with forkSourcePointInTime. When both are null and forkSourceServiceId is set, the latest backup is used.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    },
+    "forkSourcePointInTime": {
+     "description": "Point-in-time to restore from when forking. Mutually exclusive with forkSourceBackupId. Requires the source service to have PITR enabled.",
+     "format": "date-time",
+     "nullable": true,
+     "type": "string"
+    },
+    "forkSourceServiceId": {
+     "description": "Identifier of an existing service to fork from. When set, the new service is created from a backup of the source service.",
+     "format": "uuid",
+     "nullable": true,
+     "type": "string"
+    },
+    "maintenanceWindow": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.MaintenanceSpec"
+      }
+     ],
+     "description": "Maintenance window configuration for the service",
+     "nullable": true
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NetworkSpec"
+      }
+     ],
+     "description": "Network configuration for the new service",
+     "nullable": true
+    },
+    "nodesCount": {
+     "description": "Number of nodes composing the cluster. When null, the minimum node count of the plan is applied. The accepted range for a given plan is exposed as specifications.nodes.minimum and specifications.nodes.maximum on the availability endpoint.",
+     "nullable": true,
+     "type": "integer"
+    },
+    "plan": {
+     "description": "Service plan. Available plans can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    },
+    "prometheusEnabled": {
+     "description": "Whether to enable Prometheus monitoring on this service",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "region": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.RegionEnum"
+      }
+     ],
+     "description": "Region in which the nodes of the cluster are deployed. All the nodes of a cluster share the same region. Immutable after creation. Available regions can be retrieved from the availability endpoint."
+    },
+    "storage": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.Storage"
+      }
+     ],
+     "description": "Storage configuration for the service. Applies only to engines using block storage.",
+     "nullable": true
+    },
+    "version": {
+     "description": "Engine version to deploy on the cluster. Available versions can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "flavor",
+    "plan",
+    "region",
+    "version"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.ServiceCurrentState": {
+   "description": "Current state of a managed database service as deployed by the system",
+   "properties": {
+    "aclsEnabled": {
+     "description": "Whether ACLs (access control lists) are enabled on this service. Null when the engine is not OpenSearch.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "advancedConfiguration": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Current advanced configuration key-value pairs. Null for engines that do not support advanced configuration.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "object"
+    },
+    "backup": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.BackupCurrentState"
+      }
+     ],
+     "description": "Current backup configuration of the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "capabilities": {
+     "additionalProperties": {
+      "$ref": "#/components/schemas/publicCloud.database.service.CapabilityActions"
+     },
+     "description": "Map of capabilities available for this service, keyed by capability name. Each entry describes which CRUD actions are enabled or disabled.",
+     "readOnly": true,
+     "type": "object"
+    },
+    "deletionProtected": {
+     "description": "Whether deletion of this service is protected. A protected service cannot be deleted until this flag is set to false.",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Human-readable description of the service",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "endpoints": {
+     "description": "Connection endpoints exposed by this service",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.Endpoint"
+     },
+     "readOnly": true,
+     "type": "array"
+    },
+    "engine": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.EngineEnum"
+      }
+     ],
+     "description": "Engine of the service",
+     "readOnly": true
+    },
+    "engineCapabilities": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceEngineCapabilities"
+      }
+     ],
+     "description": "Engine-specific capabilities of this service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "flavor": {
+     "description": "Compute flavor used by the nodes of this service. Null when flavor is determined by the plan.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "maintenanceWindow": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.MaintenanceCurrentState"
+      }
+     ],
+     "description": "Current maintenance window configuration of the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NetworkCurrentState"
+      }
+     ],
+     "description": "Current network configuration of the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "nodes": {
+     "description": "Nodes composing this service cluster",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.Node"
+     },
+     "readOnly": true,
+     "type": "array"
+    },
+    "nodesCount": {
+     "description": "Number of nodes currently composing the cluster. While the cluster is being created or scaled, this reflects the number of nodes requested rather than the number already deployed in nodes.",
+     "readOnly": true,
+     "type": "integer"
+    },
+    "plan": {
+     "description": "Service plan currently applied",
+     "readOnly": true,
+     "type": "string"
+    },
+    "prometheusEnabled": {
+     "description": "Whether Prometheus monitoring is enabled on this service",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "region": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/common.RegionEnum"
+      }
+     ],
+     "description": "Region the service was created in, for example `eu-west-gra`",
+     "nullable": true,
+     "readOnly": true
+    },
+    "restApiEnabled": {
+     "description": "Whether the Kafka REST API is enabled on this service. Null when the engine is not Kafka.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "schemaRegistryEnabled": {
+     "description": "Whether the Schema Registry is enabled on this service. Null when the engine is not Kafka.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "status": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.service.StatusEnum"
+      }
+     ],
+     "description": "Operational status of the service as reported by the database engine",
+     "readOnly": true
+    },
+    "storage": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.Storage"
+      }
+     ],
+     "description": "Storage configuration of the service. Null for engines that do not use block storage.",
+     "nullable": true,
+     "readOnly": true
+    },
+    "version": {
+     "description": "Engine version currently running",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.ServiceEngineCapabilities": {
+   "description": "Engine-specific capabilities of a managed database or analytics service",
+   "properties": {
+    "advancedConfigurationProperties": {
+     "description": "Available advanced configuration properties and their constraints. Null for engines that do not support advanced configuration.",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.capabilities.AdvancedConfigurationProperty"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "backupRegions": {
+     "description": "Available regions for backup storage. Null for engines that do not support cross-region backups.",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "categories": {
+     "description": "Available command categories. Only applicable to Valkey services.",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "commands": {
+     "description": "Available commands. Only applicable to Valkey services.",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "connectors": {
+     "description": "Available connector types. Only applicable to Kafka Connect services.",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorCapability"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "integrations": {
+     "description": "Available integration types and their parameters",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.capabilities.IntegrationCapability"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.ServiceReplace": {
+   "description": "Input parameters for replacing the configuration of a managed database service. Every field is required: the request describes the whole desired configuration.",
+   "properties": {
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceReplaceTargetSpec"
+      }
+     ],
+     "description": "Desired configuration of the service"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.ServiceReplaceTargetSpec": {
+   "description": "Desired state of a managed database service, given in full. Changes are applied asynchronously.",
+   "properties": {
+    "advancedConfiguration": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Advanced configuration key-value pairs to apply to the service. Null for engines that do not support advanced configuration.",
+     "nullable": true,
+     "type": "object"
+    },
+    "backup": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.BackupReplaceSpec"
+      }
+     ],
+     "description": "Backup configuration for the service. Null for engines that do not support backups.",
+     "nullable": true
+    },
+    "deletionProtected": {
+     "description": "Whether to protect this service from accidental deletion",
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Human-readable description of the service. Null removes the description.",
+     "nullable": true,
+     "type": "string"
+    },
+    "flavor": {
+     "description": "Desired compute flavor for the nodes. Available flavors can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    },
+    "maintenanceWindow": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.MaintenanceReplaceSpec"
+      }
+     ],
+     "description": "Maintenance window configuration for the service"
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NetworkReplaceSpec"
+      }
+     ],
+     "description": "Updatable network configuration for the service. Only IP restrictions can be modified after creation."
+    },
+    "nodesCount": {
+     "description": "Desired number of nodes composing the cluster. Increasing or decreasing this value scales the cluster. The value must stay within the range accepted by the plan, exposed as specifications.nodes.minimum and specifications.nodes.maximum on the availability endpoint.",
+     "type": "integer"
+    },
+    "plan": {
+     "description": "Desired service plan. Available plans can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    },
+    "prometheusEnabled": {
+     "description": "Whether to enable Prometheus monitoring on this service. Null for engines that do not expose a Prometheus endpoint.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "storage": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageReplaceSpec"
+      }
+     ],
+     "description": "Updatable storage configuration. Only size can be modified after creation. Null for engines that do not use block storage.",
+     "nullable": true
+    },
+    "version": {
+     "description": "Desired engine version. Available versions can be retrieved from the capabilities endpoint.",
+     "type": "string"
+    }
+   },
+   "required": [
+    "advancedConfiguration",
+    "backup",
+    "deletionProtected",
+    "description",
+    "flavor",
+    "maintenanceWindow",
+    "network",
+    "nodesCount",
+    "plan",
+    "prometheusEnabled",
+    "storage",
+    "version"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.ServiceTargetSpec": {
+   "description": "Desired state of a managed database service. Changes are applied asynchronously.",
+   "properties": {
+    "aclsEnabled": {
+     "description": "Whether ACLs (access control lists) are requested on this service. Null when the engine is not OpenSearch.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "advancedConfiguration": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Advanced configuration key-value pairs requested for the service. Null for engines that do not support advanced configuration.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "object"
+    },
+    "backup": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.BackupSpec"
+      }
+     ],
+     "description": "Requested backup configuration for the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "deletionProtected": {
+     "description": "Whether deletion protection is requested on this service",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Human-readable description of the service",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "flavor": {
+     "description": "Requested compute flavor for the nodes",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "maintenanceWindow": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.MaintenanceSpec"
+      }
+     ],
+     "description": "Requested maintenance window configuration for the service",
+     "nullable": true,
+     "readOnly": true
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NetworkUpdateSpec"
+      }
+     ],
+     "description": "Requested network configuration for the service. Only IP restrictions can change after creation.",
+     "nullable": true,
+     "readOnly": true
+    },
+    "nodesCount": {
+     "description": "Requested number of nodes composing the cluster",
+     "nullable": true,
+     "readOnly": true,
+     "type": "integer"
+    },
+    "plan": {
+     "description": "Requested service plan",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "prometheusEnabled": {
+     "description": "Whether Prometheus monitoring is requested on this service. Null for engines that do not expose a Prometheus endpoint.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "restApiEnabled": {
+     "description": "Whether the Kafka REST API is requested on this service. Null when the engine is not Kafka.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "schemaRegistryEnabled": {
+     "description": "Whether the Schema Registry is requested on this service. Null when the engine is not Kafka.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "storage": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageUpdateSpec"
+      }
+     ],
+     "description": "Requested storage configuration. Only size can change after creation. Null for engines that do not use block storage.",
+     "nullable": true,
+     "readOnly": true
+    },
+    "version": {
+     "description": "Requested engine version",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.ServiceUpdate": {
+   "description": "Input parameters for updating a managed database service",
+   "properties": {
+    "targetSpec": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.ServiceUpdateTargetSpec"
+      }
+     ],
+     "description": "Desired configuration of the service"
+    }
+   },
+   "required": [
+    "targetSpec"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.ServiceUpdateTargetSpec": {
+   "description": "Changes to apply to a managed database service. Fields left out keep their current value. Changes are applied asynchronously.",
+   "properties": {
+    "aclsEnabled": {
+     "description": "Whether to enable ACLs (access control lists) on this service. Applies only to OpenSearch.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "advancedConfiguration": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "Advanced configuration key-value pairs to apply to the service. Null for engines that do not support advanced configuration.",
+     "nullable": true,
+     "type": "object"
+    },
+    "backup": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.BackupSpec"
+      }
+     ],
+     "description": "Backup configuration for the service",
+     "nullable": true
+    },
+    "deletionProtected": {
+     "description": "Whether to protect this service from accidental deletion. Omit or set to null to leave the current setting unchanged.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "description": {
+     "description": "Human-readable description of the service",
+     "nullable": true,
+     "type": "string"
+    },
+    "flavor": {
+     "description": "Desired compute flavor for the nodes. Available flavors can be retrieved from the capabilities endpoint.",
+     "nullable": true,
+     "type": "string"
+    },
+    "maintenanceWindow": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.MaintenanceSpec"
+      }
+     ],
+     "description": "Maintenance window configuration for the service",
+     "nullable": true
+    },
+    "network": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.NetworkUpdateSpec"
+      }
+     ],
+     "description": "Updatable network configuration for the service. Only IP restrictions can be modified after creation.",
+     "nullable": true
+    },
+    "nodesCount": {
+     "description": "Desired number of nodes composing the cluster. Increasing or decreasing this value scales the cluster. The value must stay within the range accepted by the plan, exposed as specifications.nodes.minimum and specifications.nodes.maximum on the availability endpoint.",
+     "nullable": true,
+     "type": "integer"
+    },
+    "plan": {
+     "description": "Desired service plan. Available plans can be retrieved from the capabilities endpoint.",
+     "nullable": true,
+     "type": "string"
+    },
+    "prometheusEnabled": {
+     "description": "Whether to enable Prometheus monitoring on this service. Null for engines that do not expose a Prometheus endpoint.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "restApiEnabled": {
+     "description": "Whether to enable the Kafka REST API on this service. Applies only to Kafka.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "schemaRegistryEnabled": {
+     "description": "Whether to enable the Schema Registry on this service. Applies only to Kafka.",
+     "nullable": true,
+     "type": "boolean"
+    },
+    "storage": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageUpdateSpec"
+      }
+     ],
+     "description": "Updatable storage configuration. Only size can be modified after creation. Null for engines that do not use block storage.",
+     "nullable": true
+    },
+    "version": {
+     "description": "Desired engine version. Available versions can be retrieved from the capabilities endpoint.",
+     "nullable": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.Storage": {
+   "description": "Storage configuration of a managed database service",
+   "properties": {
+    "size": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.UnitAndValue"
+      }
+     ],
+     "description": "Storage size allocated to the service",
+     "nullable": true
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageTypeEnum"
+      }
+     ],
+     "description": "Type of storage used by the service. Immutable after creation.",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.StorageReplaceSpec": {
+   "description": "Replaceable storage configuration for a managed database service. Storage type is immutable after creation.",
+   "properties": {
+    "size": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.UnitAndValueReplace"
+      }
+     ],
+     "description": "Storage size allocated to the service"
+    }
+   },
+   "required": [
+    "size"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.StorageTypeEnum": {
+   "description": "Type of storage used by a managed database service",
+   "enum": [
+    "HIGH_SPEED",
+    "HIGH_SPEED_GEN2"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.StorageUnitEnum": {
+   "description": "Unit for storage size values",
+   "enum": [
+    "GB",
+    "MB"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.StorageUpdateSpec": {
+   "description": "Updatable storage configuration for a managed database service. Storage type is immutable after creation.",
+   "properties": {
+    "size": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.UnitAndValue"
+      }
+     ],
+     "description": "Storage size allocated to the service",
+     "nullable": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.UnitAndValue": {
+   "description": "A numeric size value with its associated unit",
+   "properties": {
+    "unit": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageUnitEnum"
+      }
+     ],
+     "description": "Unit of the value"
+    },
+    "value": {
+     "description": "Numeric value",
+     "type": "integer"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.UnitAndValueReplace": {
+   "description": "A numeric size value with its associated unit",
+   "properties": {
+    "unit": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.StorageUnitEnum"
+      }
+     ],
+     "description": "Unit of the value"
+    },
+    "value": {
+     "description": "Numeric value",
+     "type": "integer"
+    }
+   },
+   "required": [
+    "unit",
+    "value"
+   ],
+   "type": "object"
+  },
+  "publicCloud.database.capabilities.AdvancedConfigurationProperty": {
+   "description": "Description of an advanced configuration property that can be set on a service",
+   "properties": {
+    "default": {
+     "description": "Default value of the property. Null when the engine does not provide one.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "description": {
+     "description": "Description of the property",
+     "readOnly": true,
+     "type": "string"
+    },
+    "maximum": {
+     "description": "Maximum value if numeric and applicable",
+     "nullable": true,
+     "readOnly": true,
+     "type": "number"
+    },
+    "minimum": {
+     "description": "Minimum value if numeric and applicable",
+     "nullable": true,
+     "readOnly": true,
+     "type": "number"
+    },
+    "name": {
+     "description": "Property name",
+     "readOnly": true,
+     "type": "string"
+    },
+    "requiresRestart": {
+     "description": "Whether changing the property restarts the service. Null when the service does not report it.",
+     "nullable": true,
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.capabilities.AdvancedConfigurationPropertyTypeEnum"
+      }
+     ],
+     "description": "Data type of the property",
+     "readOnly": true
+    },
+    "values": {
+     "description": "Possible values if string type and applicable",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.capabilities.AdvancedConfigurationPropertyTypeEnum": {
+   "description": "Data type of an advanced configuration property",
+   "enum": [
+    "BOOLEAN",
+    "DOUBLE",
+    "LONG",
+    "STRING"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.capabilities.IntegrationCapability": {
+   "description": "An available integration type between database engines",
+   "properties": {
+    "destinationEngine": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.EngineEnum"
+      }
+     ],
+     "description": "Destination engine for the integration",
+     "readOnly": true
+    },
+    "parameters": {
+     "description": "Parameters for the integration",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.capabilities.IntegrationParameter"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "sourceEngine": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.EngineEnum"
+      }
+     ],
+     "description": "Source engine for the integration",
+     "readOnly": true
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.IntegrationTypeEnum"
+      }
+     ],
+     "description": "Type of the integration",
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.capabilities.IntegrationParameter": {
+   "description": "A parameter for an integration capability",
+   "properties": {
+    "name": {
+     "description": "Name of the parameter",
+     "readOnly": true,
+     "type": "string"
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.capabilities.IntegrationParameterTypeEnum"
+      }
+     ],
+     "description": "Data type of the parameter",
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.capabilities.IntegrationParameterTypeEnum": {
+   "description": "Data type of an integration capability parameter",
+   "enum": [
+    "INTEGER",
+    "STRING"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorCapability": {
+   "description": "An available Kafka Connect connector type",
+   "properties": {
+    "author": {
+     "description": "Author of the connector",
+     "readOnly": true,
+     "type": "string"
+    },
+    "configuration": {
+     "description": "Configuration properties for this connector type",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorConfigurationProperty"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "documentationUrl": {
+     "description": "URL of the connector documentation",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "id": {
+     "description": "Unique identifier of the connector type",
+     "format": "uuid",
+     "readOnly": true,
+     "type": "string"
+    },
+    "latest": {
+     "description": "Whether this is the latest version available",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "name": {
+     "description": "Name of the connector",
+     "readOnly": true,
+     "type": "string"
+    },
+    "preview": {
+     "description": "Whether the connector is in preview",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "transforms": {
+     "description": "Available transforms for this connector type",
+     "items": {
+      "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorTransform"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorTypeEnum"
+      }
+     ],
+     "description": "Connector type (sink or source)",
+     "readOnly": true
+    },
+    "version": {
+     "description": "Version of the connector",
+     "readOnly": true,
+     "type": "string"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorConfigurationProperty": {
+   "description": "A configuration property for a Kafka Connect connector type",
+   "properties": {
+    "defaultValue": {
+     "description": "Default value if applicable",
+     "nullable": true,
+     "readOnly": true,
+     "type": "string"
+    },
+    "description": {
+     "description": "Description of the property",
+     "readOnly": true,
+     "type": "string"
+    },
+    "displayName": {
+     "description": "Display name of the property",
+     "readOnly": true,
+     "type": "string"
+    },
+    "group": {
+     "description": "Configuration group the property belongs to",
+     "readOnly": true,
+     "type": "string"
+    },
+    "importance": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorPropertyImportanceEnum"
+      }
+     ],
+     "description": "Importance level of the property",
+     "readOnly": true
+    },
+    "name": {
+     "description": "Property name",
+     "readOnly": true,
+     "type": "string"
+    },
+    "required": {
+     "description": "Whether the property is required",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorPropertyTypeEnum"
+      }
+     ],
+     "description": "Data type of the property",
+     "readOnly": true
+    },
+    "values": {
+     "description": "Possible values if applicable",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorPropertyImportanceEnum": {
+   "description": "Importance level of a Kafka Connect connector property",
+   "enum": [
+    "HIGH",
+    "LOW",
+    "MEDIUM"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorPropertyTypeEnum": {
+   "description": "Data type of a Kafka Connect connector property",
+   "enum": [
+    "BOOLEAN",
+    "CLASS",
+    "DOUBLE",
+    "INT16",
+    "INT32",
+    "INT64",
+    "LIST",
+    "PASSWORD",
+    "STRING",
+    "TRANSFORM"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorTransform": {
+   "description": "A transform definition for a Kafka Connect connector type",
+   "properties": {
+    "description": {
+     "description": "Description of the transform",
+     "readOnly": true,
+     "type": "string"
+    },
+    "displayName": {
+     "description": "Display name of the transform",
+     "readOnly": true,
+     "type": "string"
+    },
+    "name": {
+     "description": "Name of the transform",
+     "readOnly": true,
+     "type": "string"
+    },
+    "required": {
+     "description": "Whether the transform is required",
+     "readOnly": true,
+     "type": "boolean"
+    },
+    "transformType": {
+     "description": "Transform type this relates to",
+     "readOnly": true,
+     "type": "string"
+    },
+    "type": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.kafkaConnect.capabilities.ConnectorPropertyTypeEnum"
+      }
+     ],
+     "description": "Data type of the transform",
+     "readOnly": true
+    },
+    "values": {
+     "description": "Possible values if applicable",
+     "items": {
+      "type": "string"
+     },
+     "nullable": true,
+     "readOnly": true,
+     "type": "array"
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.kafkaConnect.capabilities.ConnectorTypeEnum": {
+   "description": "Type of Kafka Connect connector",
+   "enum": [
+    "SINK",
+    "SOURCE"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.service.CapabilityActions": {
+   "description": "CRUD actions available for a capability on a service",
+   "properties": {
+    "create": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.service.capability.StateEnum"
+      }
+     ],
+     "description": "Whether the capability supports creation",
+     "nullable": true,
+     "readOnly": true
+    },
+    "delete": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.service.capability.StateEnum"
+      }
+     ],
+     "description": "Whether the capability supports deletion",
+     "nullable": true,
+     "readOnly": true
+    },
+    "read": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.service.capability.StateEnum"
+      }
+     ],
+     "description": "Whether the capability supports reading",
+     "nullable": true,
+     "readOnly": true
+    },
+    "update": {
+     "allOf": [
+      {
+       "$ref": "#/components/schemas/publicCloud.database.service.capability.StateEnum"
+      }
+     ],
+     "description": "Whether the capability supports update",
+     "nullable": true,
+     "readOnly": true
+    }
+   },
+   "type": "object"
+  },
+  "publicCloud.database.service.StatusEnum": {
+   "description": "Operational status of a managed database or analytics service",
+   "enum": [
+    "CREATING",
+    "DELETING",
+    "DRAINED",
+    "ERROR",
+    "LOCKED",
+    "LOCKED_PENDING",
+    "LOCKED_UPDATING",
+    "PENDING",
+    "READY",
+    "SHELVED",
+    "TO_DRAIN",
+    "UPDATING"
+   ],
+   "type": "string"
+  },
+  "publicCloud.database.service.capability.StateEnum": {
+   "description": "State of a capability for a service",
+   "enum": [
+    "DISABLED",
+    "ENABLED"
+   ],
+   "type": "string"
+  }
+ },
+ "source": "https://eu.api.ovh.com/v2/publicCloud.json?format=openapi3"
+}
