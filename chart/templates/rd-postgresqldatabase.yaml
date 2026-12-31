@@ -9,15 +9,18 @@ spec:
   resourceGroup: {{ .Values.resourceGroup | quote }}
   resource:
     kind: PostgreSQLDatabase
-    # A database has a name and nothing else, and OVHcloud can't rename it: there is no update. The service is part of the path.
+    # A database has a name and nothing else, and OVHcloud's interface has no change for it: there is no update. The service is part of the path.
     identifiers:
       - name
     additionalStatusFields:
       - id
     # When OVHcloud refuses a create, or answers with an error, the operator looks for the database in the list. Not there after two
     # minutes means it doesn't exist: the create is tried again, and an object that is being deleted goes away instead of waiting forever.
-    # Safe here, because a service can't hold two databases with one name and OVHcloud can't rename one: a repeated create never makes a
-    # second one. PostgreSQLService doesn't have this: its name isn't unique and can change.
+    # A service can't hold two databases with one name, so a repeated create never makes a second one with that name.
+    # OVHcloud's interface can't rename a database, but SQL can (ALTER DATABASE ... RENAME TO). If somebody does that before the operator has
+    # recorded the id, it no longer finds the database: it creates a new empty one, or lets the object go and the database stays. It never
+    # deletes the renamed one. With the id recorded, a new name does no harm.
+    # PostgreSQLService doesn't have this: its name isn't unique, and a second service costs money.
     absenceIsAuthoritative:
       matchFieldsAreImmutable: true
       after: 2m

@@ -108,6 +108,10 @@ spec:
   until they expire; how long depends on the plan. Until then you can create a new service from them in OVHcloud's console, or delete them there.
 - **Deleting a `PostgreSQLDatabase` deletes its data for good.** Only the backups of the whole service still have it.
 - With `deletionProtected: true` OVHcloud refuses to delete the service. Set it to `false` first, wait for Ready, then delete the object.
+  Deleted it too early? Switch the protection off in OVHcloud's console. The operator tries again about every 3 minutes.
+- **Don't rename a database with SQL before its object is Ready.** The operator wouldn't find it any more: it creates a new, empty database, or
+  the object can be deleted and the renamed database stays. It never deletes the renamed one. Once the object has its `status.id`, a new name
+  does no harm.
 - **An existing service with the same name and region is taken over**, and deleted with the object. The same is true for a database with the same
   name in the same service, but not for the default one that OVHcloud creates (`defaultdb`): that name is refused.
 - If OVHcloud answers the order with an error but creates the service anyway, the operator finds it and doesn't order a second one. The object
