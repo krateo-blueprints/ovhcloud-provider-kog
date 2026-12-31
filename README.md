@@ -2,7 +2,8 @@
 
 OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
 
-**Alpha.** Kubernetes was tested on the real OVHcloud on 26 December 2026. PostgreSQL was tested only against a stand-in for it.
+**Beta** for Kubernetes: the published version 0.1.2 was used through Krateo on the real OVHcloud on 1 January 2027; [what was tested](chart/README.md).
+**Alpha** for PostgreSQL: tested only against a stand-in for OVHcloud.
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
 

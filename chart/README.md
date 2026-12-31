@@ -3,10 +3,14 @@
 Operator for OVHcloud. It turns Managed Kubernetes clusters, their node pools, and PostgreSQL services with their databases into Kubernetes
 objects: create the object and OVHcloud creates the cluster or the service, delete the object and OVHcloud deletes it.
 
-**Alpha.** On 26 December 2026 it created, changed and deleted a FREE cluster with a node pool of up to two machines on the real
-OVHcloud, with `oasgen-provider` 1.22.0 and 1.24.0. Not tested there: a version upgrade, the STANDARD plan and private networks.
+**Beta for the two Kubernetes kinds.** On 1 January 2027 the published version 0.1.2, installed through Krateo, created, changed and deleted a FREE cluster with a node
+pool of up to two machines on the real OVHcloud, with `oasgen-provider` 1.24.2. Earlier versions did the same on 26 December 2026 with 1.22.0 and 1.24.0.
+Not tested there: a program running on the new cluster, its kubeconfig, a version upgrade, the STANDARD plan, private networks, and fetching
+the login through External Secrets.
 
-**PostgreSQL was never tested on the real OVHcloud**, only against a stand-in written from OVHcloud's document. Don't put data in it that you
+A node pool is `Ready` as soon as OVHcloud has accepted it, which can be before its machines are. `status.readyNodes` says how many are ready.
+
+**Alpha for PostgreSQL.** It was never tested on the real OVHcloud, only against a stand-in written from OVHcloud's document. Don't put data in it that you
 can't lose.
 
 | Kind (`ovhcloud.krateo.io`) | What it is |
