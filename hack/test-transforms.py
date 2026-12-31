@@ -129,6 +129,8 @@ for verb in ("create", "update"):
 check("a database", D, "get", "responseTransform", {"id": "d1", "name": "app", "default": False, "checksum": "c"}, {"id": "d1", "name": "app"})
 check("the default database isn't taken over", D, "findby", "responseTransform", {"id": "d0", "name": "defaultdb", "default": True},
       {"id": "d0", "name": "(default database)"})
+check("a database is ordered by its name", D, "create", "requestTransform", {"name": "app"}, {"name": "app"})
+refused("the default database can't be ordered", D, "create", {"name": "defaultdb"}, "defaultdb is the default database")
 # jq on the command line can't show this one: oasgen-provider hands whole numbers over in a form its jq takes for null.
 for kind, verbs in rds.items():
     for verb, v in verbs.items():

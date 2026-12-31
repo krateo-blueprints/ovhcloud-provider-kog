@@ -99,14 +99,23 @@ spec:
 - **What can change later:** the name, plan, flavor, version, number of nodes, disk size, address ranges, public address, backup and
   maintenance times, and the protection against deleting. OVHcloud decides which steps it allows. Region and private network can't change, nor
   can the name of a database. A setting that you remove from the object stays as it was in OVHcloud.
+- **To delete the object and keep the service or the database,** first set the annotation `krateo.io/deletion-policy: orphan`:
+  ```sh
+  kubectl -n my-team annotate postgresqlservices.ovhcloud.krateo.io shop krateo.io/deletion-policy=orphan
+  ```
+  OVHcloud then keeps it, and it goes on costing money. This works for the two Kubernetes kinds as well.
 - **Deleting a `PostgreSQLService` deletes the service with all its databases and users.** OVHcloud takes a last backup and keeps the backups
   until they expire; how long depends on the plan. Until then you can create a new service from them in OVHcloud's console, or delete them there.
 - **Deleting a `PostgreSQLDatabase` deletes its data for good.** Only the backups of the whole service still have it.
 - With `deletionProtected: true` OVHcloud refuses to delete the service. Set it to `false` first, wait for Ready, then delete the object.
 - **An existing service with the same name and region is taken over**, and deleted with the object. The same is true for a database with the same
-  name in the same service, but not for the default one that OVHcloud creates: that can't be deleted.
+  name in the same service, but not for the default one that OVHcloud creates (`defaultdb`): that name is refused.
 - If OVHcloud answers the order with an error but creates the service anyway, the operator finds it and doesn't order a second one. The object
   can then say Ready too early: look at `status.resourceStatus`.
+- **A service object that says `CreateOutcomeUnknown` and doesn't go away:** OVHcloud answered the order with an error, and the operator can't find
+  the service. It waits, because a second order could cost twice. Look in OVHcloud's console. If the service is there, give the operator a few
+  minutes. If it isn't, set the annotation above, delete the object and create it again. Don't remove
+  `krateo.io/external-create-pending` instead: that orders at once.
 
 ## Good to know
 - **The machines of a node pool cost money** from their creation until they are deleted. The STANDARD plan costs money too.

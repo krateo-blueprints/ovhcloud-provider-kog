@@ -14,6 +14,13 @@ spec:
       - name
     additionalStatusFields:
       - id
+    # When OVHcloud refuses a create, or answers with an error, the operator looks for the database in the list. Not there after two
+    # minutes means it doesn't exist: the create is tried again, and an object that is being deleted goes away instead of waiting forever.
+    # Safe here, because a service can't hold two databases with one name and OVHcloud can't rename one: a repeated create never makes a
+    # second one. PostgreSQLService doesn't have this: its name isn't unique and can change.
+    absenceIsAuthoritative:
+      matchFieldsAreImmutable: true
+      after: 2m
     # The project belongs to the platform's settings: a person who creates a database can't choose another one.
     configurationFields:
       - fromOpenAPI: {name: projectId, in: path}
@@ -41,6 +48,9 @@ spec:
         # Other v2 products answer 201 to a create and 202 to a delete; OVHcloud's document names only 200.
         successCodes: [200, 201, 202]
         path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
+        # The name comes from an example in OVHcloud's document. Under another name the default database is protected by the transform above.
+        requestTransform:
+          inline: 'if .name == "defaultdb" then error("defaultdb is the default database, which OVHcloud creates itself. Enter another name") else . end'
         responseTransform: *one
       - action: get
         method: GET
