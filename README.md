@@ -2,7 +2,7 @@
 
 OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
 
-**Alpha.** Tested on the real OVHcloud on 26 December 2026.
+**Beta.** The published version 0.1.2 was used through Krateo on the real OVHcloud on 1 January 2027; [what was tested](chart/README.md).
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
 
