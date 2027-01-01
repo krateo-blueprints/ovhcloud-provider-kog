@@ -42,7 +42,7 @@ jobs:
 
   release-oci:
     needs: preflight
-    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@3935b19417fc1187a5c85f4af04adafa4ea50817 # 3.25.0
+    uses: krateo-platformops/.github/.github/workflows/release-oci.yaml@a529db80ee19dd96ac48439996d06c09fc8f4f94 # 3.25.1
     permissions:
       contents: read
       packages: write
