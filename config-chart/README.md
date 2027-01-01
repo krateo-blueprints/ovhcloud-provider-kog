@@ -7,7 +7,18 @@ namespace, once its kinds exist.
 
 ## Before you install
 1. The `external-secrets` operator. It fetches a new access token before the old one ends (OVHcloud's tokens last an hour).
-2. A service account in OVHcloud with a policy for **this one project** and only for its Managed Kubernetes clusters.
+2. A service account in OVHcloud with a policy for **this one project** and only for its Managed Kubernetes clusters and, if you use the two
+   PostgreSQL kinds, these actions:
+   ```text
+   publicCloudProject:apiovh:database/postgresql/get
+   publicCloudProject:apiovh:database/postgresql/create
+   publicCloudProject:apiovh:database/postgresql/edit
+   publicCloudProject:apiovh:database/postgresql/delete
+   publicCloudProject:apiovh:database/postgresql/database/get
+   publicCloudProject:apiovh:database/postgresql/database/create
+   publicCloudProject:apiovh:database/postgresql/database/delete
+   ```
+   Don't leave out a `get`: without it OVHcloud's lists can come back empty, and then something that exists looks missing.
 3. A Secret in this namespace with that service account:
    ```sh
    kubectl -n krateo-system create secret generic ovhcloud-service-account --from-file=client-id --from-file=client-secret
@@ -27,5 +38,5 @@ namespace, once its kinds exist.
 | `refreshInterval` | `30m` | how often a new token is fetched |
 
 ## Delete it
-Delete every cluster and node pool first. Without these settings the operator can't reach OVHcloud, and they go on running and costing money.
+Delete every cluster, node pool, PostgreSQL service and database first. Without these settings the operator can't reach OVHcloud, and they go on running and costing money.
 The Secret with the service account stays: you created it.

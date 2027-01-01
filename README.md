@@ -2,7 +2,8 @@
 
 OVHcloud resources as Kubernetes objects, made with Krateo's [oasgen-provider](https://github.com/krateo-platformops/oasgen-provider).
 
-**Beta.** The published version 0.1.2 was used through Krateo on the real OVHcloud on 1 January 2027; [what was tested](chart/README.md).
+**Beta** for Kubernetes: the published version 0.1.2 was used through Krateo on the real OVHcloud on 1 January 2027; [what was tested](chart/README.md).
+**Alpha** for PostgreSQL: used once on the real OVHcloud on 1 January 2027, before it was published; [what was tested](chart/README.md).
 
 Machines, networks and volumes are not part of it: OVHcloud offers those through OpenStack, which has its own operators.
 
@@ -10,7 +11,7 @@ Both charts are in the index `https://krateo-blueprints.github.io/charts/operato
 
 | Folder | What it is |
 |---|---|
-| [`chart`](chart/README.md) | the operator: `KubernetesCluster` and `KubernetesNodePool` |
+| [`chart`](chart/README.md) | the operator: `KubernetesCluster`, `KubernetesNodePool`, `PostgreSQLService` and `PostgreSQLDatabase` |
 | [`config-chart`](config-chart/README.md) | its settings: project and login |
 | `hack` | builds the interface descriptions from OVHcloud's own document, and the checks |
 

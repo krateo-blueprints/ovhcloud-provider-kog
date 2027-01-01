@@ -20,6 +20,8 @@ exactly the kinds of the rd-* templates; a new kind needs a line here.
 {{- define "ovhcloud-provider-kog.plurals" -}}
 KubernetesCluster: kubernetesclusters
 KubernetesNodePool: kubernetesnodepools
+PostgreSQLService: postgresqlservices
+PostgreSQLDatabase: postgresqldatabases
 {{- end -}}
 
 {{/*

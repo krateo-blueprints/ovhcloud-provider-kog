@@ -1,8 +1,8 @@
 apiVersion: v2
 name: ovhcloud-provider-kog
 description: >-
-  Operator for OVHcloud: Managed Kubernetes clusters and their node pools as Kubernetes objects, made with Krateo's
-  oasgen-provider.
+  Operator for OVHcloud: Managed Kubernetes clusters, their node pools, and PostgreSQL services with their databases as
+  Kubernetes objects, made with Krateo's oasgen-provider.
 type: application
 # The release replaces CHART_VERSION with the tag.
 version: CHART_VERSION

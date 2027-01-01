@@ -17,7 +17,7 @@ FIELDS = ["resourceGroup", "configurationName", "tokenSecretName", "serviceAccou
 REFUSED = []
 ACCEPTED = [("resourceGroup", "example.org"), ("resourceGroup", "ovhcloud.krateo.io")]
 if SETTINGS:
-    ACCEPTED += [("tokenSecretName", "123"), ("serviceAccountSecretName", ""), ("configurationName", "a: b"), ("refreshInterval", "15m"), ("kinds", ["KubernetesCluster"])]
+    ACCEPTED += [("tokenSecretName", "123"), ("serviceAccountSecretName", ""), ("configurationName", "a: b"), ("refreshInterval", "15m"), ("kinds", ["KubernetesCluster", "PostgreSQLService"])]
 
 
 def order(chart, path, value):

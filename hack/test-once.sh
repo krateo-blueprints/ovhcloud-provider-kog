@@ -10,8 +10,8 @@ table="$(sed -n '/define "ovhcloud-provider-kog.plurals"/,/{{- end -}}/p' "$root
   grep -E '^[A-Za-z]+: [a-z]+$' | cut -d: -f1 | sort)"
 rds="$(sed -n 's/^    kind: \([A-Za-z]*\)$/\1/p' "$root"/chart/templates/rd-*.yaml | sort)"
 [ "$table" = "$rds" ] || { echo "::error::the kind table differs from the rd-* templates"; diff <(echo "$table") <(echo "$rds"); exit 1; }
-[ "$(echo "$table" | wc -l | tr -d ' ')" = 2 ] || { echo "::error::expected 2 kinds"; exit 1; }
-echo "ok: the kind table lists the 2 kinds of the rd-* templates"
+[ "$(echo "$table" | wc -l | tr -d ' ')" = 4 ] || { echo "::error::expected 4 kinds"; exit 1; }
+echo "ok: the kind table lists the 4 kinds of the rd-* templates"
 
 cp -R "$root/chart" "$tmp/chart"
 cat > "$tmp/chart/templates/zz-test.yaml" <<'EOF'
@@ -36,6 +36,7 @@ sed "s/CHART_VERSION/0.0.0-ci/g" "$root/chart/Chart.yaml" > "$tmp/chart/Chart.ya
 crd() { printf '"%s":{"metadata":{"annotations":{"krateo.io/owned-by-restdefinition":"%s"}}}' "$1" "$2"; }
 rd() { printf '{"metadata":{"namespace":"%s","name":"%s"}}' "${1%/*}" "${1#*/}"; }
 repo=kubernetesclusters.ovhcloud.krateo.io
+pg=postgresqlservices.ovhcloud.krateo.io
 
 # name | wanted | kinds (JSON) | resourceGroup | crds | rds
 cases=(
@@ -47,6 +48,8 @@ cases=(
   "no CRD|allowed|[]|ovhcloud.krateo.io|{}|[$(rd other/a-kubernetescluster)]"
   "disjoint kinds|allowed|[\"KubernetesNodePool\"]|ovhcloud.krateo.io|{$(crd $repo other/a-kubernetescluster)}|[$(rd other/a-kubernetescluster)]"
   "shared kind|refused|[\"KubernetesNodePool\",\"KubernetesCluster\"]|ovhcloud.krateo.io|{$(crd $repo other/a-kubernetescluster)}|[$(rd other/a-kubernetescluster)]"
+  "an update that adds kinds|allowed|[]|ovhcloud.krateo.io|{$(crd $repo ns/me-kubernetescluster),\"$pg\":{}}|[$(rd ns/me-kubernetescluster)]"
+  "a new kind that somebody else has|refused|[]|ovhcloud.krateo.io|{$(crd $repo ns/me-kubernetescluster),$(crd $pg other/a-postgresqlservice)}|[$(rd ns/me-kubernetescluster),$(rd other/a-postgresqlservice)]"
   "other resourceGroup|allowed|[]|other.example.org|{$(crd $repo other/a-kubernetescluster)}|[$(rd other/a-kubernetescluster)]"
 )
 

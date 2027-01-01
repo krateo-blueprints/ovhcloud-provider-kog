@@ -1,6 +1,6 @@
 {{- $verbs := list "findby" "create" "get" "update" "delete" }}
 {{- $project := required "Enter projectId: the id of your OVHcloud Public Cloud project." .Values.projectId }}
-{{- range $kind := list "KubernetesCluster" "KubernetesNodePool" }}
+{{- range $kind := list "KubernetesCluster" "KubernetesNodePool" "PostgreSQLService" "PostgreSQLDatabase" }}
 {{- if or (not $.Values.kinds) (has $kind $.Values.kinds) }}
 ---
 apiVersion: {{ printf "%s/v1alpha1" $.Values.resourceGroup | quote }}
@@ -18,8 +18,10 @@ spec:
   configuration:
     path:
       {{- range $verb := $verbs }}
+      {{- if not (and (eq $verb "update") (eq $kind "PostgreSQLDatabase")) }}{{/* OVHcloud can't change a database */}}
       {{ $verb }}:
         projectId: {{ $project | quote }}
+      {{- end }}
       {{- end }}
 {{- end }}
 {{- end }}

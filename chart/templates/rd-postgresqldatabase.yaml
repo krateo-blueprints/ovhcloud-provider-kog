@@ -1,0 +1,70 @@
+{{- if include "ovhcloud-provider-kog.kindEnabled" (list . "PostgreSQLDatabase") -}}
+apiVersion: ogen.krateo.io/v1alpha1
+kind: RestDefinition
+metadata:
+  name: {{ .Release.Name }}-postgresqldatabase
+  namespace: {{ .Release.Namespace }}
+spec:
+  oasPath: configmap://{{ .Release.Namespace }}/{{ .Release.Name }}-postgresqldatabase/postgresqldatabase.yaml
+  resourceGroup: {{ .Values.resourceGroup | quote }}
+  resource:
+    kind: PostgreSQLDatabase
+    # A database has a name and nothing else, and OVHcloud's interface has no change for it: there is no update. The service is part of the path.
+    identifiers:
+      - name
+    additionalStatusFields:
+      - id
+    # When OVHcloud refuses a create, or answers with an error, the operator looks for the database in the list. Not there after two
+    # minutes means it doesn't exist: the create is tried again, and an object that is being deleted goes away instead of waiting forever.
+    # A service can't hold two databases with one name, so a repeated create never makes a second one with that name.
+    # OVHcloud's interface can't rename a database, but SQL can (ALTER DATABASE ... RENAME TO). If somebody does that before the operator has
+    # recorded the id, it no longer finds the database: it creates a new empty one, or lets the object go and the database stays. It never
+    # deletes the renamed one. With the id recorded, a new name does no harm.
+    # PostgreSQLService doesn't have this: its name isn't unique, and a second service costs money.
+    absenceIsAuthoritative:
+      matchFieldsAreImmutable: true
+      after: 2m
+    # The project belongs to the platform's settings: a person who creates a database can't choose another one.
+    configurationFields:
+      - fromOpenAPI: {name: projectId, in: path}
+        fromRestDefinition: {actions: ["*"]}
+    verbsDescription:
+      - action: findby
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
+        identifiersMatchPolicy: AND
+        # One large page, and an error when OVHcloud announces another one: see PostgreSQLService.
+        headers:
+          - {name: X-Pagination-Size, value: "100"}
+        pagination:
+          type: continuationToken
+          continuationToken:
+            request: {tokenIn: query, tokenPath: cursor}
+            response: {tokenIn: header, tokenPath: X-Pagination-Cursor-Next}
+            maxPages: 1
+        # Every service has a default database that OVHcloud made and that can't be deleted. It gets another name here, so that no object
+        # takes it over: that object could never be deleted.
+        responseTransform: &one
+          inline: '{id, name: (if .default == true then "(default database)" else .name end)}'
+      - action: create
+        method: POST
+        # On 1 January 2027 OVHcloud answered 201 to a create and 200 to a delete. Its document names only 200, and other v2 products answer 202.
+        successCodes: [200, 201, 202]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
+        # The name comes from an example in OVHcloud's document. Under another name the default database is protected by the transform above.
+        requestTransform:
+          inline: 'if .name == "defaultdb" then error("defaultdb is the default database, which OVHcloud creates itself. Enter another name") else . end'
+        responseTransform: *one
+      - action: get
+        method: GET
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}
+        fieldMapping: &id
+          - inPath: databaseId
+            inCustomResource: status.id
+        responseTransform: *one
+      - action: delete
+        method: DELETE
+        successCodes: [200, 202, 204]
+        path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database/{databaseId}
+        fieldMapping: *id
+{{- end }}
