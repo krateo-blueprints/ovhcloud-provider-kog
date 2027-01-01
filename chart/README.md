@@ -10,7 +10,7 @@ the login through External Secrets.
 
 A node pool is `Ready` as soon as OVHcloud has accepted it, which can be before its machines are. `status.readyNodes` says how many are ready.
 
-**Alpha for PostgreSQL.** On 1 January 2027, before 0.2.0 was published, it was used once on the real OVHcloud, with `oasgen-provider` 1.24.2: a service with one
+**Beta for PostgreSQL.** On 1 January 2027 the published version 0.2.0, installed through Krateo, was used on the real OVHcloud, with `oasgen-provider` 1.24.2: a service with one
 node (plan essential, PostgreSQL 16) and a database in it were created, used, changed and deleted. 40 checks, none failed:
 - The service was Ready after about 6 minutes and could be reached at once. It was ordered once, although the operator was restarted in the middle.
 - A row was written and read back over TLS. Nothing was changed at OVHcloud in the 6 minutes when nothing changed here.
