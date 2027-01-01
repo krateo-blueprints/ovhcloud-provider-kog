@@ -87,7 +87,7 @@ S, D = "PostgreSQLService", "PostgreSQLDatabase"
 rule = {"cidr": "203.0.113.0/24", "description": "office"}
 want = {"description": "shop", "plan": "business", "flavor": "db1-7", "version": "16", "nodesCount": 2, "deletionProtected": False,
         "storage": {"size": {"unit": "GB", "value": 160}}, "backup": {"regions": ["eu-west-gra"], "time": "03:00"},
-        "maintenanceWindow": {"startTimeUtc": "02:00"}, "network": {"authorizedIps": {"rules": [rule]}, "public": False}}
+        "maintenanceWindow": {"startTimeUtc": "02:00"}, "network": {"authorizedIps": {"rules": [rule]}}}
 door = lambda host, public: {"component": "POSTGRESQL", "domain": host, "port": 5432, "scheme": "postgresql", "public": public, "uri": "postgresql://" + host}
 service = {"id": "s1", "checksum": "z", "resourceStatus": "READY", "currentTasks": [],
            "targetSpec": {**want, "prometheusEnabled": None, "advancedConfiguration": {},
@@ -109,10 +109,11 @@ check("a refused change stays visible: what was asked for counts", S, "get", "re
 check("full versions and seconds read as the short ones", S, "get", "responseTransform",
       {**service, "targetSpec": {**service["targetSpec"], "version": "16.4", "backup": {"regions": ["eu-west-gra"], "time": "03:00:00"},
                                  "maintenanceWindow": {"startTimeUtc": "02:00:00"}}}, read)
-check("a public address stands beside the private one", S, "get", "responseTransform",
+check("a public address that OVHcloud reports isn't a difference, and the other address is shown", S, "get", "responseTransform",
       {**service, "targetSpec": {**want, "network": {**want["network"], "public": True}},
-       "currentState": {**now, "endpoints": [door("pub", True), door("priv", False)]}},
-      {**read, "network": {**want["network"], "public": True}, "host": "priv", "publicHost": "pub", "publicPort": 5432})
+       "currentState": {**now, "endpoints": [door("pub", True), door("priv", False)]}}, {**read, "host": "priv"})
+check("with only one address, that one is shown", S, "get", "responseTransform",
+      {**service, "currentState": {**now, "endpoints": [door("pub", True)]}}, {**read, "host": "pub"})
 check("a service that is being deleted doesn't match its name", S, "findby", "responseTransform", {**service, "resourceStatus": "DELETING"},
       {**read, "resourceStatus": "DELETING", "description": "(being deleted)"})
 order = {**want, "region": "eu-west-gra"}

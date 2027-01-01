@@ -43,10 +43,11 @@ POOL_UPDATE = {"desiredNodes": ALL, "autoscaler": AUTOSCALER, "template": ALL}
 CLUSTER_REQUIRED = ["name", "version"]
 POOL_REQUIRED = ["name", "desiredNodes"]
 # Not taken over: the disk type (OVHcloud derives it from the size), advancedConfiguration (OVHcloud refuses it on a create), Prometheus
-# (it has a login of its own) and creating a service from a backup.
+# (it has a login of its own), creating a service from a backup, and network.public: OVHcloud takes it on a create, leaves it out of its
+# answer and refuses it on every change, unless the project is enrolled in its next generation of databases.
 SERVICE_UPDATE = {
     **{k: ALL for k in ("description", "plan", "flavor", "version", "nodesCount", "deletionProtected", "backup", "maintenanceWindow")},
-    "storage": {"size": ALL}, "network": {"authorizedIps": ALL, "public": ALL},
+    "storage": {"size": ALL}, "network": {"authorizedIps": ALL},
 }
 SERVICE_FIELDS = {**SERVICE_UPDATE, "region": ALL, "network": {**SERVICE_UPDATE["network"], "networkId": ALL, "subnetId": ALL}}
 # Everything that decides the price, and who may connect: OVHcloud has defaults for these, a person has to choose them here.
@@ -62,7 +63,6 @@ SERVICE_TEXTS = {
     "region": "Region of the service, for example eu-west-gra. Can't be changed later.",
     "deletionProtected": "While true, OVHcloud refuses to delete the service. Set it to false before you delete this object.",
     "network.authorizedIps.rules": "Who may connect: at least one address range. An empty list is refused, because it would let everybody in.",
-    "network.public": "true gives the service a public address as well. The address ranges apply there too.",
 }
 DESCRIPTIONS = {
     "version": "Kubernetes minor version, for example 1.34. OVHcloud chooses the patch. A higher minor version upgrades the cluster.",
@@ -176,8 +176,7 @@ def build(kind):
         at = postgresql(spec)
         for path, names in SERVICE_REQUIRED.items():
             at(path)["required"] = sorted(set(at(path).get("required", [])) | set(names))
-        extra = {"host": string("Address of the service. Empty when it only has a public one"), "port": count("Port that goes with host"),
-                 "publicHost": string("Public address of the service, when it has one"), "publicPort": count("Port that goes with publicHost")}
+        extra = {"host": string("Address of the service"), "port": count("Port that goes with host")}
     else:
         coll, item, ids, idp = DATABASES, DATABASE, ["serviceId"], "databaseId"
         spec, upd, extra = v.schema(DP + "DatabaseCreation", {"name": ALL}), None, {}

@@ -125,10 +125,6 @@
                             "description": "Private network identifier to attach the service to. Immutable after creation.",
                             "format": "uuid"
                           },
-                          "public": {
-                            "type": "boolean",
-                            "description": "true gives the service a public address as well. The address ranges apply there too."
-                          },
                           "subnetId": {
                             "type": "string",
                             "description": "Subnet identifier within the private network. Immutable after creation.",
@@ -200,19 +196,11 @@
                       },
                       "host": {
                         "type": "string",
-                        "description": "Address of the service. Empty when it only has a public one"
+                        "description": "Address of the service"
                       },
                       "port": {
                         "type": "integer",
                         "description": "Port that goes with host"
-                      },
-                      "publicHost": {
-                        "type": "string",
-                        "description": "Public address of the service, when it has one"
-                      },
-                      "publicPort": {
-                        "type": "integer",
-                        "description": "Port that goes with publicHost"
                       }
                     }
                   }
@@ -327,10 +315,6 @@
                         "type": "string",
                         "description": "Private network identifier to attach the service to. Immutable after creation.",
                         "format": "uuid"
-                      },
-                      "public": {
-                        "type": "boolean",
-                        "description": "true gives the service a public address as well. The address ranges apply there too."
                       },
                       "subnetId": {
                         "type": "string",
@@ -497,10 +481,6 @@
                           "description": "Private network identifier to attach the service to. Immutable after creation.",
                           "format": "uuid"
                         },
-                        "public": {
-                          "type": "boolean",
-                          "description": "true gives the service a public address as well. The address ranges apply there too."
-                        },
                         "subnetId": {
                           "type": "string",
                           "description": "Subnet identifier within the private network. Immutable after creation.",
@@ -572,19 +552,11 @@
                     },
                     "host": {
                       "type": "string",
-                      "description": "Address of the service. Empty when it only has a public one"
+                      "description": "Address of the service"
                     },
                     "port": {
                       "type": "integer",
                       "description": "Port that goes with host"
-                    },
-                    "publicHost": {
-                      "type": "string",
-                      "description": "Public address of the service, when it has one"
-                    },
-                    "publicPort": {
-                      "type": "integer",
-                      "description": "Port that goes with publicHost"
                     }
                   }
                 }
@@ -710,10 +682,6 @@
                           "description": "Private network identifier to attach the service to. Immutable after creation.",
                           "format": "uuid"
                         },
-                        "public": {
-                          "type": "boolean",
-                          "description": "true gives the service a public address as well. The address ranges apply there too."
-                        },
                         "subnetId": {
                           "type": "string",
                           "description": "Subnet identifier within the private network. Immutable after creation.",
@@ -785,19 +753,11 @@
                     },
                     "host": {
                       "type": "string",
-                      "description": "Address of the service. Empty when it only has a public one"
+                      "description": "Address of the service"
                     },
                     "port": {
                       "type": "integer",
                       "description": "Port that goes with host"
-                    },
-                    "publicHost": {
-                      "type": "string",
-                      "description": "Public address of the service, when it has one"
-                    },
-                    "publicPort": {
-                      "type": "integer",
-                      "description": "Port that goes with publicHost"
                     }
                   }
                 }
@@ -940,10 +900,6 @@
                             ]
                           }
                         }
-                      },
-                      "public": {
-                        "type": "boolean",
-                        "description": "true gives the service a public address as well. The address ranges apply there too."
                       }
                     }
                   },
@@ -1081,10 +1037,6 @@
                           "description": "Private network identifier to attach the service to. Immutable after creation.",
                           "format": "uuid"
                         },
-                        "public": {
-                          "type": "boolean",
-                          "description": "true gives the service a public address as well. The address ranges apply there too."
-                        },
                         "subnetId": {
                           "type": "string",
                           "description": "Subnet identifier within the private network. Immutable after creation.",
@@ -1156,19 +1108,11 @@
                     },
                     "host": {
                       "type": "string",
-                      "description": "Address of the service. Empty when it only has a public one"
+                      "description": "Address of the service"
                     },
                     "port": {
                       "type": "integer",
                       "description": "Port that goes with host"
-                    },
-                    "publicHost": {
-                      "type": "string",
-                      "description": "Public address of the service, when it has one"
-                    },
-                    "publicPort": {
-                      "type": "integer",
-                      "description": "Port that goes with publicHost"
                     }
                   }
                 }

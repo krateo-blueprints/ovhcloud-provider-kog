@@ -20,8 +20,6 @@ spec:
       - resourceStatus
       - host
       - port
-      - publicHost
-      - publicPort
     # What an update can't change isn't compared. OVHcloud refuses such a change, so it would fail forever.
     compareScope: updatable
     # The project belongs to the platform's settings: a person who creates a service can't choose another one.
@@ -55,16 +53,16 @@ spec:
             def flat: . as $r
               | ($r.currentState // {}) as $now
               | ([$now.endpoints // [] | .[] | select(.component == "POSTGRESQL")]) as $doors
-              | ([$doors[] | select(.public != true)] | first) as $in
-              | ([$doors[] | select(.public == true)] | first) as $out
-              | {deletionProtected: false, network: {public: false}}
+              | (([$doors[] | select(.public != true)] | first) // ($doors | first)) as $in
+              | {deletionProtected: false}
                 * ($now | {description, plan, flavor, version, nodesCount, deletionProtected, storage: {size: .storage.size},
                            backup: {time: .backup.time, regions: .backup.regions}, maintenanceWindow: {startTimeUtc: .maintenanceWindow.startTimeUtc},
-                           network: {authorizedIps: .network.authorizedIps, public: .network.public, networkId: .network.networkId, subnetId: .network.subnetId}} | known)
+                           network: {authorizedIps: .network.authorizedIps, networkId: .network.networkId, subnetId: .network.subnetId}} | known)
                 * ($r.targetSpec // {} | known)
               + {region: ($now.region // ([$now.nodes // [] | .[] | .location.region | strings] | first)),
                  id: $r.id, checksum: $r.checksum, resourceStatus: $r.resourceStatus,
-                 host: $in.domain, port: $in.port, publicHost: $out.domain, publicPort: $out.port}
+                 host: $in.domain, port: $in.port}
+              | del(.network.public)
               | .version |= (if type == "string" then split(".")[0] else . end)
               | .backup.time |= clock
               | .maintenanceWindow.startTimeUtc |= clock
@@ -119,7 +117,7 @@ spec:
             def pick(ks): . as $o | reduce ks[] as $k ({}; if $o | has($k) then .[$k] = $o[$k] else . end);
             if (.network.authorizedIps.rules // [] | length) == 0 then error("network.authorizedIps.rules is empty, which would let everybody connect. Enter at least one address range")
             elif (.description // "") == "" then error("description is empty. Enter a name for the service")
-            else (.network | pick(["authorizedIps", "public"])) as $n
+            else (.network | pick(["authorizedIps"])) as $n
               | {targetSpec: (pick(["description", "plan", "flavor", "version", "nodesCount", "storage", "backup", "maintenanceWindow", "deletionProtected"]) + {network: $n})}
             end
         responseTransform: *one

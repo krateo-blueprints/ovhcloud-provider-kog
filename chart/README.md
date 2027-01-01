@@ -80,8 +80,7 @@ spec:
       rules:                   # who may connect
         - {cidr: 203.0.113.0/24, description: office}
 ```
-Ready takes several minutes. Then `status.host` and `status.port` are the address, or `status.publicHost` and `status.publicPort` when you set
-`network.public: true`. **Wait for Ready before you create a database.** It needs `status.id` of the service:
+Ready takes several minutes. Then `status.host` and `status.port` are the address. **Wait for Ready before you create a database.** It needs `status.id` of the service:
 ```yaml
 apiVersion: ovhcloud.krateo.io/v1alpha1
 kind: PostgreSQLDatabase
@@ -100,7 +99,7 @@ spec:
 - **Users and passwords are not part of it.** OVHcloud shows a password only once, in its answer to creating a user or resetting the password,
   and `oasgen-provider` can't put it into a Secret yet. Every service has an administrator that OVHcloud creates: set its password, or create
   more users, in OVHcloud's console, and keep the password in a Secret yourself.
-- **What can change later:** the name, plan, flavor, version, number of nodes, disk size, address ranges, public address, backup and
+- **What can change later:** the name, plan, flavor, version, number of nodes, disk size, address ranges, backup and
   maintenance times, and the protection against deleting. OVHcloud decides which steps it allows. Region and private network can't change, nor
   can the name of a database. A setting that you remove from the object stays as it was in OVHcloud.
 - **To delete the object and keep the service or the database,** first set the annotation `krateo.io/deletion-policy: orphan`:
