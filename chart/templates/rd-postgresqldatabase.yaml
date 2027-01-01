@@ -48,7 +48,7 @@ spec:
           inline: '{id, name: (if .default == true then "(default database)" else .name end)}'
       - action: create
         method: POST
-        # Other v2 products answer 201 to a create and 202 to a delete; OVHcloud's document names only 200.
+        # On 1 January 2027 OVHcloud answered 201 to a create and 200 to a delete. Its document names only 200, and other v2 products answer 202.
         successCodes: [200, 201, 202]
         path: /publicCloud/project/{projectId}/managedDatabase/postgresql/{serviceId}/database
         # The name comes from an example in OVHcloud's document. Under another name the default database is protected by the transform above.

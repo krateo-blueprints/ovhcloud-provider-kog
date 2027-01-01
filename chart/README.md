@@ -10,8 +10,15 @@ the login through External Secrets.
 
 A node pool is `Ready` as soon as OVHcloud has accepted it, which can be before its machines are. `status.readyNodes` says how many are ready.
 
-**Alpha for PostgreSQL.** It was never tested on the real OVHcloud, only against a stand-in written from OVHcloud's document. Don't put data in it that you
-can't lose.
+**Alpha for PostgreSQL.** On 1 January 2027, before 0.2.0 was published, it was used once on the real OVHcloud, with `oasgen-provider` 1.24.2: a service with one
+node (plan essential, PostgreSQL 16) and a database in it were created, used, changed and deleted. 40 checks, none failed:
+- The service was Ready after about 6 minutes and could be reached at once. It was ordered once, although the operator was restarted in the middle.
+- A row was written and read back over TLS. Nothing was changed at OVHcloud in the 6 minutes when nothing changed here.
+- An address range that was taken away could no longer connect; added again, it could.
+- A service protected against deleting stayed, and was deleted once the protection was off.
+
+Not tested there: several nodes, other plans and versions, a bigger disk or flavor, private networks, restoring a backup, two services with one name, and
+an error from OVHcloud while it creates a service.
 
 | Kind (`ovhcloud.krateo.io`) | What it is |
 |---|---|
@@ -117,6 +124,8 @@ spec:
   does no harm.
 - **An existing service with the same name and region is taken over**, and deleted with the object. The same is true for a database with the same
   name in the same service, but not for the default one that OVHcloud creates (`defaultdb`): that name is refused.
+- **The names `template0`, `template1` and `postgres` belong to PostgreSQL.** For `template1` the object says that the API refused the login
+  (`AuthorizationDenied`). The login is fine, the name isn't: delete the object and choose another one.
 - If OVHcloud answers the order with an error but creates the service anyway, the operator finds it and doesn't order a second one. The object
   can then say Ready too early: look at `status.resourceStatus`.
 - **A service object that says `CreateOutcomeUnknown` and doesn't go away:** OVHcloud answered the order with an error, and the operator can't find

@@ -75,7 +75,7 @@ spec:
       # An empty list of address ranges lets everybody in at OVHcloud, so it's refused before anything is sent.
       - action: create
         method: POST
-        # Other v2 products answer 201 to a create and 202 to a change and a delete; OVHcloud's document names only 200.
+        # On 1 January 2027 OVHcloud answered 200 to a change. Its document names only 200; other v2 products answer 201 to a create and 202 to a change and a delete.
         successCodes: [200, 201, 202]
         path: /publicCloud/project/{projectId}/managedDatabase/postgresql
         requestTransform:
